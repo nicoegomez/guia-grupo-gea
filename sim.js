@@ -209,7 +209,8 @@
       '<div class="sim-toast"></div><div class="sim-cursor" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 2l15 9-7 2 4 8-3 1-4-8-5 5z" fill="#0A1B45" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><b class="rip"></b></div>' +
       '</div></div>' +
       '<div class="sim-cap"><div class="sim-cap-t"><span class="sim-n"></span><p></p></div><div class="sim-prog"><i></i></div></div>' +
-      '<div class="sim-ctl"><button data-a="prev" aria-label="Paso anterior">‹</button><button data-a="play" class="main">▶ Ver</button><button data-a="next" aria-label="Paso siguiente">›</button><button data-a="redo" aria-label="Empezar de nuevo">↺</button><button data-a="manual" class="mode" aria-pressed="false">Hacelo vos</button></div>';
+      '<div class="sim-ctl"><button data-a="prev" aria-label="Paso anterior">‹ Anterior</button><button data-a="play" class="main">▶ Ver</button><button data-a="next" aria-label="Paso siguiente">Siguiente ›</button><button data-a="redo" aria-label="Empezar de nuevo">↺ Repetir</button><button data-a="manual" class="mode" aria-pressed="false">✋ Hacelo vos</button></div>' +
+      '<div class="sim-start" role="dialog" aria-label="Cómo querés aprender"><div class="sim-start-in"><strong>Esta es una copia de la intranet</strong><p>Practicá tranquila/o: lo que toques acá no cambia nada en tu web.</p><button type="button" data-s="watch" class="go">▶ Mirar cómo se hace</button><button type="button" data-s="try" class="try">✋ Probarlo yo</button></div></div>';
     this.stage = r.querySelector('.sim-stage'); this.wrap = r.querySelector('.sim-wrap');
     this.side = r.querySelector('.sim-side'); this.hd = r.querySelector('.sim-hd'); this.main = r.querySelector('.sim-main');
     this.cursor = r.querySelector('.sim-cursor'); this.toast = r.querySelector('.sim-toast');
@@ -224,6 +225,14 @@
       else if (k === 'redo') self.goto(0, true); else if (k === 'manual') self.toggleManual(a);
     });
     this.stage.addEventListener('click', function (e) { if (self.pending) self.pending(e); });
+    var st = r.querySelector('.sim-start'); this.wrap.appendChild(st);
+    st.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; var k = b.getAttribute('data-s');
+      st.classList.add('gone'); setTimeout(function () { st.remove(); }, 300);
+      if (k === 'try') self.toggleManual(r.querySelector('[data-a=manual]'));
+      self.togglePlay();
+    });
+    r.querySelector('.sim-ctl').addEventListener('click', function () { if (st.parentNode) { st.classList.add('gone'); setTimeout(function () { if (st.parentNode) st.remove(); }, 300); } }, true);
     var ro = window.ResizeObserver ? new ResizeObserver(function () { self.fit(); }) : null;
     if (ro) ro.observe(this.wrap); else window.addEventListener('resize', function () { self.fit(); });
   };
@@ -369,7 +378,7 @@
     var done = this.n >= this.flat.length && running == null;
     var f = this.flat[i];
     this.root.querySelector('.sim-n').textContent = done ? '✓' : (i + 1) + '/' + this.flat.length;
-    this.root.querySelector('.sim-cap p').innerHTML = done ? '¡Listo! Ya sabés hacerlo. Tocá <b>↺</b> para repetirlo o probalo en <b>Hacelo vos</b>.' : f.st.say;
+    this.root.querySelector('.sim-cap p').innerHTML = done ? '¡Listo! Ya sabés hacerlo. Tocá <b>↺ Repetir</b> para verlo de nuevo o probalo vos con <b>✋ Hacelo vos</b>.' : f.st.say;
     this.root.querySelector('.sim-prog i').style.width = Math.round(100 * (running != null ? i : this.n) / this.flat.length) + '%';
     var cur = f.ch;
     [].forEach.call(this.root.querySelectorAll('.sim-chip'), function (c) { c.classList.toggle('on', +c.getAttribute('data-ch') === cur); });
