@@ -187,12 +187,12 @@
   ];
 
   /* ---------- Motor ---------- */
-  function Sim(root, chapters) {
-    var self = this;
-    this.root = root; this.chapters = chapters;
+  function Sim(root, sc) {
+    var self = this, chapters = sc.chapters;
+    this.sc = sc; this.root = root; this.chapters = chapters;
     this.flat = [];
     chapters.forEach(function (ch, ci) { ch.steps.forEach(function (st, si) { self.flat.push({ ch: ci, st: st, first: si === 0 }); }); });
-    this.n = 0; this.S = initial(); this.tok = 0; this.auto = false; this.manual = false; this.busy = false; this.pending = null;
+    this.n = 0; this.S = sc.initial(); this.tok = 0; this.auto = false; this.manual = false; this.busy = false; this.pending = null;
     this.build();
     this.render();
     this.fit();
@@ -231,7 +231,7 @@
   Sim.prototype.fit = function () {
     var w = this.wrap.clientWidth || 360, narrow = w < 640;
     var lw = narrow ? 440 : Math.max(w, 820);
-    var lh = narrow ? 640 : Math.round(Math.min(560, Math.max(500, lw * 0.44)));
+    var lh = narrow ? (this.sc.hn || 640) : Math.round(Math.min(this.sc.hd || 560, Math.max(500, lw * 0.44)));
     this.stage.className = 'sim-stage' + (narrow ? ' narrow' : '');
     this.stage.style.width = lw + 'px'; this.stage.style.height = lh + 'px';
     var sc = Math.min(1, w / lw); this.scale = sc;
@@ -242,13 +242,14 @@
 
   Sim.prototype.render = function () {
     var S = this.S;
-    this.side.innerHTML = nav(S); this.hd.innerHTML = head(S);
-    this.main.innerHTML = SCREENS[S.screen](S);
+    this.side.innerHTML = this.sc.nav(S); this.hd.innerHTML = head(S);
+    this.main.innerHTML = this.sc.screens[S.screen](S);
     this.stage.classList.toggle('menu-open', !!S.menu);
     this.toast.textContent = S.toast || ''; this.toast.classList.toggle('on', !!S.toast);
   };
   Sim.prototype.refreshPv = function () {
-    var h = this.main.querySelector('.pv-host'); if (h && this.S.screen !== 'publish' || (h && !this.S.published)) h.innerHTML = this.S.screen === 'template' && this.S.tpl < 0 ? '' : pv(this.S);
+    var sc = this.sc, h = this.main.querySelector('.pv-host');
+    if (sc.live) sc.live(this.S, this.main); else if (h && (this.S.screen !== 'publish' || !this.S.published)) h.innerHTML = this.S.screen === 'template' && this.S.tpl < 0 ? '' : pv(this.S);
   };
 
   Sim.prototype.check = function (tok) { if (tok !== this.tok) throw CANCEL; };
@@ -288,7 +289,7 @@
 
   Sim.prototype.type = async function (id, text, tok, instant) {
     var path = id, el = this.stage.querySelector('[data-t="' + id + '"]'), S = this.S;
-    var set = function (v) { setv(S, path, v); if (el) el.value = v; if (path.indexOf('b.') === 0) this.refreshPv(); }.bind(this);
+    var set = function (v) { setv(S, path, v); if (el) el.value = v; this.refreshPv(); }.bind(this);
     if (instant) { set(text); return; }
     if (el) el.classList.add('typing');
     for (var i = 1; i <= text.length; i++) { set(text.slice(0, i)); await sleep(48); this.check(tok); }
@@ -311,7 +312,7 @@
   Sim.prototype.goto = async function (n, animate) {
     this.tok++; var tok = this.tok; this.auto = false; this.setPlay();
     if (this.cancelPending) { try { this.cancelPending(); } catch (e) {} this.cancelPending = null; }
-    this.S = initial(); this.render(); this.cursor.classList.remove('on');
+    this.S = this.sc.initial(); this.render(); this.cursor.classList.remove('on');
     try { for (var i = 0; i < n; i++) await this.exec(i, true, tok); } catch (e) {}
     this.render(); this.n = n; this.caption();
     if (animate && n === 0) this.cursor.classList.remove('on');
@@ -375,10 +376,13 @@
     this.setPlay();
   };
 
+  var SC = { banners: { initial: initial, nav: nav, screens: SCREENS, chapters: CHAPTERS } };
+  window.__SIM = { esc: esc, inp: inp, getv: getv, setv: setv, M: M, C: C, T: T, F: F, W: W, TAGCOL: TAGCOL, ICON: ICON, head: head, register: function (k, sc) { SC[k] = sc; } };
   function boot() {
-    [].forEach.call(document.querySelectorAll('[data-sim=banners]'), function (el) {
-      try { el._sim = new Sim(el, CHAPTERS); el.classList.add('sim-ready'); } catch (e) { if (window.console) console.warn('sim', e); }
+    [].forEach.call(document.querySelectorAll('[data-sim]'), function (el) {
+      var sc = SC[el.getAttribute('data-sim')]; if (!sc) return;
+      try { el._sim = new Sim(el, sc); el.classList.add('sim-ready'); } catch (e) { if (window.console) console.warn('sim', e); }
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  if (document.readyState === 'complete') boot(); else document.addEventListener('DOMContentLoaded', boot);
 })();
