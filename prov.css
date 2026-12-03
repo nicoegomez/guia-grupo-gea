@@ -1,0 +1,28 @@
+/* Logo de GEA (imagen) */
+img.logo { display: block; background: none; box-shadow: none; object-fit: contain; padding: 0; }
+/* Proveedores */
+.provs { background: #fff; padding: clamp(3rem, 7vw, 5.5rem) var(--gutter); }
+.provs-in { max-width: 78rem; margin: 0 auto; }
+.provs .sec-title small { font: 700 .4em var(--display); color: #7b8aad; margin-left: .4rem; letter-spacing: 0; }
+.provs-sub { max-width: 40rem; margin: -.6rem 0 1.6rem; color: var(--muted); font-size: 1.05rem; }
+.pv-tools { display: grid; gap: .9rem; margin-bottom: 2rem; position: sticky; top: 4.2rem; z-index: 5; background: #fff; padding: .6rem 0; }
+#pq { width: 100%; max-width: 26rem; border: 2px solid #cfd9ee; border-radius: 999px; padding: .75rem 1.1rem; font: inherit; background: #fff; transition: border-color .2s ease, box-shadow .2s ease; }
+#pq:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(22, 80, 192, .15); }
+.pv-chips { display: flex; gap: .45rem; overflow-x: auto; scrollbar-width: none; padding-bottom: .2rem; }
+.pv-chips::-webkit-scrollbar { display: none; }
+.pv-chip { flex: none; border: 1.5px solid #cfd9ee; background: #fff; color: var(--navy); font: 700 .85rem/1 var(--display); padding: .6rem .95rem; border-radius: 999px; cursor: pointer; transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .16s cubic-bezier(.23, 1, .32, 1); }
+.pv-chip:active { transform: scale(.97); }
+.pv-chip.is-on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.prov-group { margin-bottom: 2.4rem; }
+.prov-group[hidden] { display: none; }
+.prov-group h3 { font: 800 1.25rem var(--display); color: var(--blue); margin-bottom: .9rem; display: flex; align-items: baseline; gap: .5rem; }
+.prov-group h3 small { font: 700 .8rem var(--display); background: var(--ice); border-radius: 999px; padding: .15rem .55rem; color: var(--blue); }
+.prov-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; }
+.prov { background: #f0f0f0; border-radius: 16px; aspect-ratio: 16 / 10; display: grid; place-items: center; padding: 1rem 1.1rem; position: relative; overflow: hidden; transition: transform .25s cubic-bezier(.23, 1, .32, 1), box-shadow .25s ease; }
+.prov img { position: absolute; inset: 1rem 1.1rem; width: calc(100% - 2.2rem); height: calc(100% - 2rem); object-fit: contain; }
+.prov span { position: absolute; inset: auto 0 0 0; text-align: center; font: 700 .72rem var(--display); color: #fff; background: rgba(10, 27, 69, .88); padding: .35rem; transform: translateY(100%); opacity: 0; transition: transform .25s cubic-bezier(.23, 1, .32, 1), opacity .2s ease; }
+.prov[hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) { .prov:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(10, 27, 69, .14); } .prov:hover span { transform: none; opacity: 1; } }
+.pv-empty { text-align: center; color: var(--muted); padding: 2rem 0; }
+@media (min-width: 540px) { .prov-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 960px) { .prov-grid { grid-template-columns: repeat(5, 1fr); } .pv-tools { grid-template-columns: 24rem 1fr; align-items: center; } }
