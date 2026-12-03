@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="styles.css?v=20261203">
+<link rel="stylesheet" href="sim.css?v=20261203">
 <script>document.documentElement.className+=" js";</script>
 </head>
 <body>
@@ -64,7 +65,7 @@
 <h2>Banners</h2>
 <p class="guide-lead">Cargá una oferta, elegí cómo se ve y publicala en tu web.</p>
 </header>
-<nav class="tabs" aria-label="Temas de Banners"><a class="tab is-active" href="#banners-categorias" data-topic="categorias"><span class="tab-n">1</span>Cargar categorías</a><a class="tab" href="#banners-nuevo" data-topic="nuevo"><span class="tab-n">2</span>Crear un banner</a><a class="tab" href="#banners-armar" data-topic="armar"><span class="tab-n">3</span>Armar el banner</a><a class="tab" href="#banners-publicar" data-topic="publicar"><span class="tab-n">4</span>Publicar</a></nav>
+<div class="sim" data-sim="banners"></div><details class="static-steps" open><summary>Ver el paso a paso en capturas del manual</summary><nav class="tabs" aria-label="Temas de Banners"><a class="tab is-active" href="#banners-categorias" data-topic="categorias"><span class="tab-n">1</span>Cargar categorías</a><a class="tab" href="#banners-nuevo" data-topic="nuevo"><span class="tab-n">2</span>Crear un banner</a><a class="tab" href="#banners-armar" data-topic="armar"><span class="tab-n">3</span>Armar el banner</a><a class="tab" href="#banners-publicar" data-topic="publicar"><span class="tab-n">4</span>Publicar</a></nav>
 <div class="panel"><section class="topic is-active" id="banners-categorias" data-topic="categorias" aria-label="Cargar categorías">
 <ol class="steps"><li class="step" data-step="0" data-title="Primero las categorías">
 <figure class="step-fig"><img src="assets/img/ban-06.webp" alt="Captura: Primero las categorías" width="1000" height="563" loading="lazy" decoding="async"><button class="zoom" type="button" aria-label="Ampliar imagen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></figure>
@@ -87,7 +88,7 @@
 <div class="step-body"><span class="badge" aria-hidden="true">4</span><h4>Relleno y degradé</h4><ul><li>Íconos con relleno, si los querés más marcados.</li><li>Degradé oscuro sobre la imagen: usalo para resaltar la información.</li></ul></div></li></ol></section><section class="topic" id="banners-publicar" data-topic="publicar" aria-label="Publicar">
 <ol class="steps"><li class="step" data-step="0" data-title="Guardá y publicá">
 <figure class="step-fig"><img src="assets/img/ban-16.webp" alt="Captura: Guardá y publicá" width="1000" height="563" loading="lazy" decoding="async"><button class="zoom" type="button" aria-label="Ampliar imagen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></figure>
-<div class="step-body"><span class="badge" aria-hidden="true">1</span><h4>Guardá y publicá</h4><ul><li>Guardá todo con el botón verde Guardar publicación.</li><li>Después tocá Publicar: ¡tu banner ya está en tu web!</li></ul></div></li></ol></section></div>
+<div class="step-body"><span class="badge" aria-hidden="true">1</span><h4>Guardá y publicá</h4><ul><li>Guardá todo con el botón verde Guardar publicación.</li><li>Después tocá Publicar: ¡tu banner ya está en tu web!</li></ul></div></li></ol></section></div></details>
 <p class="guide-help">¿Te quedó una duda? Consultas del Editor de Banners: <a href="mailto:marketing@grupogea.la">marketing@grupogea.la</a></p>
 </section><section class="guide reveal" id="web" data-guide="web">
 <header class="guide-head">
@@ -293,5 +294,6 @@
 <script defer src="lib/ScrollTrigger.min.js"></script>
 <script defer src="lib/manifest.js?v=20261203"></script>
 <script defer src="main.js?v=20261203"></script>
+<script defer src="sim.js?v=20261203"></script>
 </body>
 </html>
