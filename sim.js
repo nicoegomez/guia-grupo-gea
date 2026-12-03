@@ -8,147 +8,168 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  var TAGCOL = ['#F5A623', '#1650C0', '#16A34A', '#DC2626'];
+  var TAGCOL = ['#2554C7', '#F5A623', '#16A34A', '#DC2626'];
+  var P = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
   var ICON = {
-    plane: '<svg viewBox="0 0 24 24"><path d="M3 13l18-8-5 15-4-6-6-1z"/></svg>',
-    hotel: '<svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11zM10 20v-6h4v6"/></svg>',
-    food: '<svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/></svg>',
-    bus: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 12h16M8 20v-3M16 20v-3"/></svg>'
+    asist: P('<rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5h6v2M12 11v5M9.5 13.5h5"/>'),
+    comida: P('<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/>'),
+    desay: P('<path d="M5 9h11v6a4 4 0 01-4 4H9a4 4 0 01-4-4zM16 10h2a2 2 0 010 4h-2M9 3c0 1.5 1 1.5 1 3M13 3c0 1.5 1 1.5 1 3"/>'),
+    aloj: P('<path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/>'),
+    trasl: P('<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 12h16M8 20v-3M16 20v-3"/>'),
+    vuelo: P('<path d="M2 13l8-1-3-8h2l6 8 6-1c1 0 1.5 1 0 1.5l-6 1.5-5 7H8l1-7-7-1z"/>'),
+    activ: P('<path d="M3 9a2 2 0 002-2h14a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2H5a2 2 0 00-2-2v-2a2 2 0 000-4zM14 7v10"/>'),
+    beb: P('<path d="M4 4h16l-8 9zM12 13v7M8 20h8M17 4l3-2"/>'),
+    equip: P('<rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V4h6v3M9 11v6M15 11v6"/>'),
+    grupal: P('<circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><path d="M3 19c0-3 2-5 5-5s5 2 5 5M13 15c1-.7 2-1 3-1 3 0 5 2 5 5"/>'),
+    cruc: P('<path d="M3 15l2 4h14l2-4zM6 15V9h12v6M9 9V6h6v3M2 21c2 1 3 1 5 0s3-1 5 0 3 1 5 0 3-1 5 0"/>'),
+    acomp: P('<circle cx="9" cy="6" r="2.5"/><path d="M4 20c0-4 2-7 5-7s5 3 5 7M15 4v7M15 4l5 1.5-5 1.5"/>')
   };
-  var ICONKEYS = ['plane', 'hotel', 'food', 'bus'];
-  var FORMATS = ['2 banners ancho total', 'Banner simple', 'Carrusel de 4', 'Carrusel de 3', 'Galería de ofertas', 'Banner hover x4', 'Video'];
-  var TPLS = ['Ficha clásica', 'Vertical inmersivo', 'Horizontal promocional'];
+  var ICONKEYS = ['asist', 'comida', 'desay', 'aloj', 'trasl', 'vuelo', 'activ', 'beb', 'equip', 'grupal', 'cruc', 'acomp'];
+  var ICONLBL = { asist: 'Asistencia', comida: 'Comidas', desay: 'Desayuno', aloj: 'Alojamiento', trasl: 'Traslados', vuelo: 'Vuelos', activ: 'Actividades', beb: 'Bebidas', equip: 'Equipaje', grupal: 'Salida grupal', cruc: 'Crucero', acomp: 'Grupal acompañada' };
+  var TPLS = ['Plantilla 1 · Formato ficha clásica', 'Plantilla 2 · Formato vertical inmersivo', 'Plantilla 3 · Formato horizontal promocional'];
+  var GRADS = ['Sin degradé', 'Suave', 'Medio', 'Intenso'];
+  var NAVICO = {
+    home: P('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'),
+    hand: P('<path d="M2 12l5-5 4 2 3-2 6 5M5 10l5 6c1 1 2 1 3 0l1-1M8 18c1 1 2 1 3 0M3 14l3 3"/>'),
+    doc: P('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>'),
+    cap: P('<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>'),
+    bulb: P('<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 00-4-10z"/>'),
+    mega: P('<path d="M3 10v4h3l8 4V6L6 10zM17 9c2 1 2 5 0 6"/>'),
+    store: P('<path d="M4 9l1-5h14l1 5M5 9v11h14V9M10 20v-5h4v5M4 9c0 2 4 2 4 0 0 2 4 2 4 0 0 2 4 2 4 0 0 2 4 2 4 0"/>'),
+    gear: P('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'),
+    web: P('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M6 7h.01M9 7h.01M7 13h6"/>'),
+    chat: P('<path d="M4 4h16v12H9l-5 4z"/>')
+  };
 
   function initial() {
     return {
-      screen: 'dash', menu: false, sitio: false, dd: false, toast: '',
-      cats: [{ n: 'Escapadas de fin de semana', d: 'Salidas cortas', o: '1', on: true }],
+      screen: 'dash', menu: false, sitio: false, dd: false, toast: '', justAdded: false,
+      cats: [
+        { n: 'Descubrí Europa', d: 'Circuitos clásicos', o: '3', on: true, df: true },
+        { n: 'Playas soñadas', d: 'Caribe y Brasil', o: '4', on: true, df: true }
+      ],
       c: { n: '', d: '', o: '', on: false },
-      fmt: [true, true, false, false, false, false, false],
-      cat: '', tpl: -1, nums: false,
-      b: { title: '', tg0: '', tg1: '', bl0: '', bl1: '', bl2: '', price: '', detail: '', from: '', to: '', order: '', img: false, icons: [], tc0: 0, tc1: 1, ic: 0, fill: false, grad: false },
-      saved: false, published: false
+      cat: '', tpl: -1, grad: 0,
+      b: { title: '', tg0: '', tg1: '', tg2: '', tbg: '#2554C7', tfg: '#FFFFFF', bl0: '', bl1: '', price: '', pdesc: '', detail: '', from: '03/12/2026', to: '', order: '', img: false, icons: [], icol: '#2554C7', fill: false },
+      nums: false, saved: false, published: false
     };
   }
 
-  /* ---------- Piezas de la intranet ---------- */
+  /* ---------- Piezas de la intranet (medidas y colores relevados de la intranet real) ---------- */
+  var MENU = [
+    ['dash', 'Inicio', 'home'], ['x1', 'Acuerdos', 'hand', 1], ['x2', 'Administración Grupo GEA', 'doc', 1], ['x3', 'Administración Travel GEA', 'doc', 1],
+    ['x4', 'Capacitación', 'cap', 1], ['x5', 'Marketing', 'bulb'], ['x6', 'Novedades', 'mega', 1], ['x7', 'Agencia', 'store', 1], ['x8', 'Configuración', 'gear', 1]
+  ];
   function nav(S) {
-    function item(id, label, ico, extra) {
-      return '<div class="n-it' + (S.screen === id || (extra && extra.on) ? ' on' : '') + '" data-n="' + id + '"><span class="n-ico">' + ico + '</span><span class="n-l">' + label + '</span>' + (extra && extra.arrow ? '<span class="n-ar">›</span>' : '') + '</div>';
-    }
-    var d = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>';
-    var sub = S.sitio
-      ? '<div class="n-sub">' +
-        '<div class="n-s' + (S.screen === 'formats' ? ' on' : '') + '" data-n="formats">Secciones</div>' +
+    var h = '<div class="sim-nav">';
+    MENU.forEach(function (m) {
+      h += '<div class="n-it' + (S.screen === m[0] ? ' on' : '') + '" data-n="' + m[0] + '"><span class="n-ico">' + NAVICO[m[2]] + '</span><span class="n-l">' + m[1] + '</span>' + (m[3] ? '<span class="n-ar">›</span>' : (S.screen === m[0] ? '<span class="n-dot"></span>' : '')) + '</div>';
+    });
+    var inSite = S.screen === 'cats' || S.screen === 'create' || S.screen === 'preview';
+    h += '<div class="n-it' + (S.sitio ? ' open' : '') + (inSite && !S.sitio ? ' on' : '') + '" data-n="sitio"><span class="n-ico">' + NAVICO.web + '</span><span class="n-l">Sitio Web</span><span class="n-ar">' + (S.sitio ? '⌄' : '›') + '</span></div>';
+    if (S.sitio) {
+      h += '<div class="n-sub">' +
+        '<div class="n-s">Secciones</div>' +
         '<div class="n-s' + (S.screen === 'cats' ? ' on' : '') + '" data-n="cats">Categorías</div>' +
-        '<div class="n-s' + (S.screen === 'newbanner' || S.screen === 'template' || S.screen === 'form' || S.screen === 'media' || S.screen === 'publish' ? ' on' : '') + '" data-n="banners">Nuevo banner</div>' +
-        '</div>' : '';
-    return '<div class="sim-nav">' +
-      item('dash', 'Inicio', d) + item('x1', 'Acuerdos', d, { arrow: 1 }) + item('x2', 'Administración', d, { arrow: 1 }) +
-      item('x3', 'Capacitación', d, { arrow: 1 }) + item('x4', 'Marketing', d) +
-      '<div class="n-it' + (S.sitio ? ' open' : '') + '" data-n="sitio"><span class="n-ico">' + d + '</span><span class="n-l">Sitio Web</span><span class="n-ar">' + (S.sitio ? '⌄' : '›') + '</span></div>' + sub +
-      item('x5', 'Consultas', d) + '</div>';
+        '<div class="n-s' + (S.screen === 'create' || S.screen === 'preview' ? ' on' : '') + '" data-n="create"><span>Editor de banners</span><i class="n-new">NUEVO</i></div>' +
+        '<div class="n-s">Listado de banners</div><div class="n-s">Menú</div><div class="n-s">Fee de aéreos</div></div>';
+    }
+    h += '<div class="n-it" data-n="x9"><span class="n-ico">' + NAVICO.chat + '</span><span class="n-l">Consultas</span></div></div>';
+    return h;
   }
 
   function head(S) {
-    return '<div class="sim-head"><button class="burger" data-n="burger" aria-hidden="true">☰</button><span class="logo">GEA</span><span class="hd-t">Intranet de Grupo GEA</span><span class="pill">Mi agencia</span></div>';
+    return '<div class="sim-head"><button class="burger" data-n="burger" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="logo" aria-hidden="true"><b>GEA</b></span><span class="hd-sp"></span>' +
+      '<span class="hd-user" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg></span><span class="pill">Ejecutivo</span><span class="hd-out" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></span></div>';
   }
 
   function pv(S) {
     var b = S.b, t = S.tpl < 0 ? 0 : S.tpl;
     var n = function (k) { return S.nums ? '<i class="num">' + k + '</i>' : ''; };
-    var tags = [0, 1].map(function (i) {
-      return b['tg' + i] ? '<span class="pv-tag" style="background:' + TAGCOL[b['tc' + i] % 4] + '">' + esc(b['tg' + i]) + '</span>' : '';
+    var tags = [0, 1, 2].map(function (i) {
+      return b['tg' + i] ? '<span class="pv-tag" style="background:' + b.tbg + ';color:' + b.tfg + '">' + esc(b['tg' + i]) + '</span>' : '';
     }).join('');
-    var bl = [0, 1, 2].map(function (i) { return b['bl' + i] ? '<li>' + esc(b['bl' + i]) + '</li>' : ''; }).join('');
+    var bl = [0, 1].map(function (i) { return b['bl' + i] ? '<li>' + esc(b['bl' + i]) + '</li>' : ''; }).join('');
     var icons = b.icons.map(function (k) {
-      var col = TAGCOL[b.ic % 4];
-      return '<span class="pv-ic' + (b.fill ? ' f' : '') + '" style="' + (b.fill ? 'background:' + col + ';color:#fff' : 'color:' + col + ';border-color:' + col) + '">' + ICON[k] + '</span>';
+      return '<span class="pv-ic' + (b.fill ? ' f' : '') + '" style="' + (b.fill ? 'background:' + b.icol + ';color:#fff;border-color:' + b.icol : 'color:' + b.icol + ';border-color:' + b.icol) + '">' + ICON[k] + '</span>';
     }).join('');
-    var vig = b.from || b.to ? '<small class="pv-vig">Vigencia ' + esc(b.from || '…') + ' al ' + esc(b.to || '…') + '</small>' : '';
-    var price = b.price ? '<div class="pv-price"><b>' + esc(b.price) + '</b><span>' + esc(b.detail) + '</span></div>' : '';
-    var img = '<div class="pv-img' + (b.img ? ' has' : '') + '">' + (b.img ? '<i class="sun"></i><i class="hill"></i>' : '<em>Sin imagen</em>') + (b.img && b.grad ? '<i class="grad"></i>' : '') + n(3) + '</div>';
+    var vig = b.to ? '<small class="pv-vig">Vigencia ' + esc(b.from) + ' al ' + esc(b.to) + '</small>' : '';
+    var price = b.price ? '<div class="pv-price"><b>' + esc(b.price) + '</b><span>' + esc(b.pdesc) + '</span></div>' + (b.detail ? '<small class="pv-vig">' + esc(b.detail) + '</small>' : '') : '';
+    var gr = S.grad ? '<i class="grad" style="opacity:' + [0, .45, .75, 1][S.grad] + '"></i>' : '';
+    var img = '<div class="pv-img' + (b.img ? ' has' : '') + '">' + (b.img ? '<i class="sun"></i><i class="hill"></i>' : '<em>Sin imagen</em>') + (b.img ? gr : '') + n(3) + '</div>';
     return '<div class="pv pv-t' + t + '">' + img +
       '<div class="pv-body">' + '<div class="pv-tags">' + tags + n(2) + '</div>' +
-      '<h4 class="pv-title">' + (esc(b.title) || '<span class="ph">Título de tu paquete</span>') + n(1) + '</h4>' +
+      '<h4 class="pv-title">' + (esc(b.title) || '<span class="ph">Título del paquete</span>') + n(1) + '</h4>' +
       '<ul class="pv-bl">' + bl + '</ul>' + (icons ? '<div class="pv-ics">' + icons + '</div>' : '') + price + vig + '</div></div>';
   }
 
-  function inp(S, id, path, ph, extra) {
-    var v = getv(S, path);
-    return '<label class="f ' + (extra || '') + '"><span>' + ph + '</span><input data-t="' + id + '" readonly value="' + esc(v) + '" placeholder="' + ph + '"></label>';
-  }
   function getv(S, path) { var p = path.split('.'); return S[p[0]][p[1]] == null ? '' : S[p[0]][p[1]]; }
   function setv(S, path, val) { var p = path.split('.'); S[p[0]][p[1]] = val; }
+  function inp(S, id, path, ph, extra) {
+    var v = getv(S, path);
+    return '<label class="f ' + (extra || '') + '"><span>' + ph + '</span><input data-t="' + id + '" readonly tabindex="-1" value="' + esc(v) + '" placeholder="' + ph + '"></label>';
+  }
+  function chkbox(on, label, b) { return '<span class="chk" data-b="' + b + '"><span class="cb' + (on ? ' on' : '') + '">' + (on ? '✓' : '') + '</span>' + label + '</span>'; }
 
   var SCREENS = {
     dash: function (S) {
-      return '<h2>Inicio</h2><div class="cards2"><div class="newsc"><div class="nimg a"></div><b>Ya está activo el doble factor de autenticación</b><small>Noticias</small></div><div class="newsc"><div class="nimg b"></div><b>Activá tu web en 24 hs</b><small>Novedades</small></div></div><p class="hint">Elegí <b>Sitio Web</b> en el menú para empezar.</p>';
+      return '<div class="ttl"><h2>Inicio</h2><span class="btn out">Ver más noticias →</span></div>' +
+        '<div class="newsbig"><div class="nimg a"><b>Importante</b><small>Actualizamos la seguridad de tus accesos</small></div><div class="ntx"><small>¡NOVEDAD!</small><b>Ya se encuentra activo el doble factor de autenticación exclusivamente a través de apps autenticadoras</b><small>Noticias</small></div></div>' +
+        '<div class="cards2"><div class="newsc"><div class="nimg b"></div><b>Activá tu web en 24 hs</b><small>Novedades</small></div><div class="newsc"><div class="nimg c"></div><b>Gestioná los Fees Aéreos de tu web</b><small>Novedades</small></div></div>';
     },
     cats: function (S) {
       var rows = S.cats.map(function (c, i) {
-        return '<tr class="' + (i === S.cats.length - 1 && S.justAdded ? 'new' : '') + '"><td>' + (700 + i * 7) + '</td><td><b>' + esc(c.n) + '</b></td><td>' + (c.on ? 'SI' : 'NO') + '</td><td>' + esc(c.o) + '</td><td class="act"><i></i><i></i></td></tr>';
+        var last = i === S.cats.length - 1 && S.justAdded;
+        return '<tr class="' + (last ? 'new' : '') + '"><td>' + (701 + i * 112) + '</td><td><b>' + esc(c.n) + '</b></td><td>' + esc(c.d || '—') + '</td><td>' + (c.on ? 'SI' : 'NO') + '</td><td>' + (c.df ? 'SI' : 'NO') + '</td><td>NO</td><td>' + esc(c.o) + '</td><td>' + (last ? '03-12-2026' : '13-06-2024') + '</td><td>—</td>' +
+          '<td class="act"><i class="g"></i><i class="b"></i><i class="r"></i></td></tr>';
       }).join('');
-      return '<h2>Categoría</h2><div class="pills"><span class="pl on">Categoría</span><span class="pl">Desactivar categorías</span></div>' +
-        '<div class="row">' + inp(S, 'c.n', 'c.n', 'Nombre', 'w2') + inp(S, 'c.d', 'c.d', 'Descripción', 'w3') + inp(S, 'c.o', 'c.o', 'Orden', 'w1') +
-        '<label class="chk" data-b="activo"><span class="cb' + (S.c.on ? ' on' : '') + '">' + (S.c.on ? '✓' : '') + '</span>Activa</label>' +
-        '<button class="btn sm" data-b="savecat">Guardar</button></div>' +
-        '<table class="tb"><thead><tr><th>ID</th><th>Nombre</th><th>Activo</th><th>Orden</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>';
+      return '<div class="ttl"><h2>Categoría</h2></div><div class="pills"><span class="pl on">Categoría</span><span class="pl">Desactivar categorías</span></div>' +
+        '<div class="bar">' + inp(S, 'c.n', 'c.n', 'Nombre', 'w2') + inp(S, 'c.d', 'c.d', 'Descripción', 'w3') + inp(S, 'c.o', 'c.o', 'Orden', 'w1') +
+        '<span class="datebx">03/12/2026 <i>-</i> Fin</span>' + chkbox(S.c.on, 'active', 'activo') + chkbox(false, 'Es Default', 'x') + chkbox(false, 'Bloquear', 'y') +
+        '<button class="round" data-b="savecat" tabindex="-1" aria-label="Guardar"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg></button></div>' +
+        '<div class="tbw"><table class="tb"><thead><tr><th>ID</th><th>Nombre</th><th>Descripción</th><th>Activo</th><th>Default</th><th>Bloqueado</th><th>Orden</th><th>Fecha inicio</th><th>Fecha fin</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     },
-    formats: function (S) {
-      var li = FORMATS.map(function (f, i) {
-        return '<div class="fmt" data-b="fmt' + i + '"><span class="tg' + (S.fmt[i] ? ' on' : '') + '"><i></i></span>' + f + '</div>';
-      }).join('');
-      return '<h2>Secciones · Formatos</h2><p class="hint">Elegí los formatos de banner que querés en tu web.</p><div class="fmts">' + li + '</div><button class="btn" data-b="savefmt">Guardar</button>';
-    },
-    newbanner: function (S) {
+    create: function (S) {
+      var b = S.b, has = !!S.cat, ready = has && S.tpl >= 0 && b.img;
+      var step = !has ? 1 : (S.tpl < 0 ? 2 : 3);
+      var dot = function (k, l) { return '<span class="st' + (step === k ? ' on' : '') + '"><i>' + k + '</i>' + l + '</span>'; };
       var opts = S.cats.map(function (c, i) { return '<div class="opt" data-b="opt' + i + '">' + esc(c.n) + '</div>'; }).join('');
-      return '<h2>Nuevo banner</h2><div class="steps3"><span class="on">1 Categoría</span><span>2 Plantilla</span><span>3 Datos</span></div>' +
-        '<div class="sel" data-b="select"><span>' + (esc(S.cat) || 'Seleccioná una categoría') + '</span><i>⌄</i></div>' +
-        (S.dd ? '<div class="dd">' + opts + '</div>' : '') +
-        '<button class="btn" data-b="next1"' + (S.cat ? '' : ' disabled') + '>Siguiente →</button>';
+      var ics = ICONKEYS.map(function (k) { return '<span class="icd' + (b.icons.indexOf(k) > -1 ? ' on' : '') + '" data-b="ic-' + k + '">' + ICON[k] + '<em>' + ICONLBL[k] + '</em></span>'; }).join('');
+      var tpl = TPLS.map(function (t, i) { return '<div class="tplc' + (S.tpl === i ? ' on' : '') + '" data-b="tpl' + i + '"><div class="wire w' + i + '"><i></i><i></i><i></i></div><b>' + t + '</b></div>'; }).join('');
+      return '<div class="crumb">‹ Listado de banners</div><div class="ttl"><h2>Nueva publicación</h2><span class="btn out">Limpiar</span></div>' +
+        '<p class="sub">Primero seleccioná la categoría, completá los datos y luego elegí una plantilla con previsualización en tiempo real.</p>' +
+        '<div class="stepper">' + dot(1, 'Categoría') + dot(2, 'Datos') + dot(3, 'Plantilla') + '</div>' +
+        '<section class="card"><h3>1. Seleccioná la categoría</h3><span class="lb">Categoría *</span>' +
+        '<div class="sel" data-b="select"><span class="' + (has ? 'v' : '') + '">' + (esc(S.cat) || 'Seleccione una Categoría') + '</span><i>⌄</i></div>' + (S.dd ? '<div class="dd">' + opts + '</div>' : '') +
+        '<small class="ht">Al seleccionar una categoría se habilitan la carga de datos y la elección de plantilla.</small></section>' +
+        '<section class="card' + (has ? '' : ' lock') + '"><h3>2. Cargá los datos</h3>' +
+        '<div class="g1"><div class="lh"><span class="lb">Título</span><span class="nm">☐ No mostrar en la imagen</span></div><input data-t="b.title" readonly tabindex="-1" value="' + esc(b.title) + '" placeholder="Título"></div>' +
+        '<small class="ht">El check permite ocultar el título en la imagen del banner.</small>' +
+        '<div class="g3">' + [0, 1, 2].map(function (i) { return '<div><div class="lh"><span class="lb">Tag ' + (i + 1) + '</span><span class="nm">☐ No mostrar en la imagen</span></div><input data-t="b.tg' + i + '" readonly tabindex="-1" value="' + esc(b['tg' + i]) + '" placeholder="Tag ' + (i + 1) + '"></div>'; }).join('') + '</div>' +
+        '<small class="ht">Los tags se muestran cuando tienen información.</small>' +
+        '<div class="panel"><div><span class="lb">Color de fondo de los tags</span><div class="cl"><i style="background:' + b.tbg + '"></i><span class="hex">' + b.tbg + '</span></div></div><div><span class="lb">Color de letra de los tags</span><div class="cl"><i style="background:' + b.tfg + ';border:1px solid #9aa6c2"></i><span class="hex">' + b.tfg + '</span></div></div></div>' +
+        '<div class="g2">' + inp(S, 'b.bl0', 'b.bl0', 'Bullet 1 / beneficio') + inp(S, 'b.bl1', 'b.bl1', 'Bullet 2 / beneficio') + '</div>' +
+        '<div class="g2">' + inp(S, 'b.price', 'b.price', 'Precio') + inp(S, 'b.pdesc', 'b.pdesc', 'Descripción del precio') + '</div>' +
+        '<div class="g3b">' + inp(S, 'b.detail', 'b.detail', 'Detalle complementario del precio') + '<label class="f"><span>Vigencia</span><span class="datebx">' + esc(b.from) + ' <i>-</i> <b data-t="b.to" class="tt">' + (esc(b.to) || 'Fecha fin') + '</b></span></label>' + inp(S, 'b.order', 'b.order', 'Orden') + '</div>' +
+        '<span class="lb">Imagen principal *</span><div class="imgrow"><span class="btn" data-b="upload">Seleccionar</span>' + (b.img ? '<span class="fname">✓ bariloche-invierno.jpg</span>' : '') + '</div>' +
+        '<span class="lb">Íconos incluidos</span><div class="icgrid">' + ics + '</div>' +
+        '<div class="seg"><span class="' + (b.fill ? '' : 'on') + '" data-b="nofill">Sin relleno</span><span class="' + (b.fill ? 'on' : '') + '" data-b="fill">Con relleno</span></div>' +
+        '<div class="panel"><div><span class="lb">Color de íconos</span><div class="cl"><i style="background:' + b.icol + '"></i><span class="hex">' + b.icol + '</span></div></div><small class="ht" style="align-self:center">Seleccioná cualquier color o escribí su código hexadecimal.</small></div>' +
+        '<small class="ht">Podés seleccionar hasta 4 íconos para la publicación.</small></section>' +
+        '<section class="card2' + (has ? '' : ' lock') + '"><div class="tcol"><h3>3. Elegí una plantilla *</h3>' + tpl +
+        '<span class="btn out' + (S.tpl >= 0 && b.img ? '' : ' dis') + '">✂ Ajustar imagen</span>' +
+        '<div class="deg"><span class="lb">Degradé oscuro</span><div class="degr">' + GRADS.map(function (g, i) { return '<span class="dg' + (S.grad === i ? ' on' : '') + '" data-b="gr' + i + '">' + g + '</span>'; }).join('') + '</div></div></div>' +
+        '<div class="pcol"><h3>Previsualización de la plantilla</h3><div class="pv-host">' + (S.tpl >= 0 ? pv(S) : '<p class="ht c">Elegí una plantilla para ver la vista previa.</p>') + '</div></div></section>' +
+        '<div class="foot"><span class="btn' + (ready ? '' : ' dis') + '" data-b="save">Guardar publicación y continuar →</span><small class="ht">' + (ready ? 'Todo listo para guardar.' : 'Para continuar es obligatorio seleccionar la categoría, elegir una plantilla y cargar la imagen principal.') + '</small></div>';
     },
-    template: function (S) {
-      var cards = TPLS.map(function (t, i) {
-        return '<div class="tplc' + (S.tpl === i ? ' on' : '') + '" data-b="tpl' + i + '"><div class="wire w' + i + '"><i></i><i></i><i></i></div><b>' + t + '</b></div>';
-      }).join('');
-      return '<h2>Nuevo banner</h2><div class="steps3"><span>1 Categoría</span><span class="on">2 Plantilla</span><span>3 Datos</span></div>' +
-        '<div class="tpls">' + cards + '</div><div class="pv-host">' + (S.tpl >= 0 ? pv(S) : '') + '</div><button class="btn" data-b="next2"' + (S.tpl >= 0 ? '' : ' disabled') + '>Siguiente →</button>';
-    },
-    form: function (S) {
-      return '<h2>Datos del banner</h2><div class="steps3"><span>1 Categoría</span><span>2 Plantilla</span><span class="on">3 Datos</span></div>' +
-        '<div class="two"><div class="fl">' +
-        inp(S, 'b.title', 'b.title', 'Título del paquete', 'full') +
-        '<div class="grp"><label class="f tagf"><span>Tag 1</span><input data-t="b.tg0" readonly value="' + esc(S.b.tg0) + '" placeholder="Tag 1"><i class="tgdot" data-b="col0" style="background:' + TAGCOL[S.b.tc0 % 4] + '"></i></label>' +
-        '<label class="f tagf"><span>Tag 2</span><input data-t="b.tg1" readonly value="' + esc(S.b.tg1) + '" placeholder="Tag 2"><i class="tgdot" data-b="col1" style="background:' + TAGCOL[S.b.tc1 % 4] + '"></i></label></div>' +
-        inp(S, 'b.bl0', 'b.bl0', 'Beneficio 1 (obligatorio)', 'full') + inp(S, 'b.bl1', 'b.bl1', 'Beneficio 2', 'full') + inp(S, 'b.bl2', 'b.bl2', 'Beneficio 3', 'full') +
-        '<div class="grp2">' + inp(S, 'b.price', 'b.price', 'Precio') + inp(S, 'b.detail', 'b.detail', 'Detalle') + '</div>' +
-        '<div class="grp2">' + inp(S, 'b.from', 'b.from', 'Vigencia desde') + inp(S, 'b.to', 'b.to', 'Vigencia hasta') + inp(S, 'b.order', 'b.order', 'Orden') + '</div>' +
-        '</div><div class="pv-host">' + pv(S) + '</div></div>';
-    },
-    media: function (S) {
-      var ics = ICONKEYS.map(function (k) { return '<span class="ics' + (S.b.icons.indexOf(k) > -1 ? ' on' : '') + '" data-b="ic-' + k + '">' + ICON[k] + '</span>'; }).join('');
-      var cols = TAGCOL.map(function (c, i) { return '<i class="sw' + (S.b.ic === i ? ' on' : '') + '" data-b="sw' + i + '" style="background:' + c + '"></i>'; }).join('');
-      return '<h2>Imagen e íconos</h2><div class="two"><div class="fl">' +
-        '<div class="up" data-b="upload"><b>' + (S.b.img ? '✓ imagen-bariloche.jpg' : 'Subir imagen') + '</b><small>Elegí la imagen que prefieras</small></div>' +
-        '<div class="lbl">Íconos (hasta 4)</div><div class="icrow">' + ics + '</div>' +
-        '<div class="lbl">Color de los íconos</div><div class="icrow">' + cols + '</div>' +
-        '<div class="fmt" data-b="fill"><span class="tg' + (S.b.fill ? ' on' : '') + '"><i></i></span>Íconos con relleno</div>' +
-        '<div class="fmt" data-b="grad"><span class="tg' + (S.b.grad ? ' on' : '') + '"><i></i></span>Degradé oscuro sobre la imagen</div>' +
-        '<button class="btn" data-b="next3">Continuar →</button>' +
-        '</div><div class="pv-host">' + pv(S) + '</div></div>';
-    },
-    publish: function (S) {
-      if (S.published) return site(S);
-      return '<h2>Publicar</h2><div class="two"><div class="fl"><p class="hint">Revisá cómo queda. Primero guardá y después publicá.</p>' +
-        '<button class="btn green" data-b="save">Guardar publicación</button>' +
-        '<button class="btn" data-b="pub"' + (S.saved ? '' : ' disabled') + '>Publicar</button></div><div class="pv-host">' + pv(S) + '</div></div>';
+    preview: function (S) {
+      var pub = S.published;
+      return '<div class="ttl"><div><h2 class="t2">Vista previa del banner y contenidos</h2><p class="sub s0">Revisá cómo se verá la publicación antes de publicarla.</p></div><div class="acts">' +
+        (pub ? '<span class="btn red">Despublicar</span>' : '<span class="btn" data-b="pub">Publicar</span>') + '<span class="btn out">Nuevo banner</span><span class="btn out">← Volver</span></div></div>' +
+        '<div class="two2"><div class="card pvcard"><h3 class="bt">' + (esc(S.b.title) || 'Banner') + '</h3><div class="pv-host">' + pv(S) + '</div></div>' +
+        '<div class="card gr"><div class="gh"><b>Comunicate con nosotros</b></div><div class="gb"><span class="mini">Enviar un correo</span><span class="mini g">Contactar por WhatsApp</span></div></div></div>';
     }
   };
-
-  function site(S) {
-    return '<div class="site"><div class="s-bar"><i></i><i></i><i></i><span>tuagencia.com</span></div><div class="s-nav"><b>Tu Agencia</b><span>Inicio</span><span>Paquetes</span><span>Contacto</span></div><div class="s-ok">¡Tu banner ya está en tu web!</div><div class="s-grid">' + pv(S) + '<div class="s-ph"></div></div></div>';
-  }
 
   /* ---------- Guion: capítulos y pasos ---------- */
   var M = function (s) { return { m: s }; };
@@ -159,30 +180,26 @@
 
   var CHAPTERS = [
     { id: 'categorias', title: 'Categorías', steps: [
-      { say: 'Entrá a <b>Sitio Web › Categorías</b>.', acts: [M('[data-n=sitio]'), C, F(function (S) { S.sitio = true; }), M('[data-n=cats]'), C, F(function (S) { S.screen = 'cats'; S.menu = false; })] },
-      { say: 'Escribí el <b>nombre</b>, la descripción y el orden.', acts: [M('[data-t="c.n"]'), C, T('c.n', 'Ofertas de verano'), M('[data-t="c.d"]'), C, T('c.d', 'Salidas de enero y febrero'), M('[data-t="c.o"]'), C, T('c.o', '2')] },
-      { say: 'Marcá <b>Activa</b> y tocá Guardar.', acts: [M('[data-b=activo]'), C, F(function (S) { S.c.on = true; }), M('[data-b=savecat]'), C, F(function (S) { S.cats.push({ n: S.c.n, d: S.c.d, o: S.c.o, on: true }); S.justAdded = true; S.c = { n: '', d: '', o: '', on: false }; S.toast = 'Categoría guardada'; })] },
-      { say: 'En <b>Secciones</b> elegí los formatos que querés en tu web.', acts: [F(function (S) { S.toast = ''; S.justAdded = false; }), M('[data-n=formats]'), C, F(function (S) { S.screen = 'formats'; S.menu = false; }), M('[data-b=fmt2]'), C, F(function (S) { S.fmt[2] = true; }), M('[data-b=savefmt]'), C, F(function (S) { S.toast = 'Formatos guardados'; })] }
+      { say: 'En el menú entrá a <b>Sitio Web › Categorías</b>.', acts: [M('[data-n=sitio]'), C, F(function (S) { S.sitio = true; }), M('[data-n=cats]'), C, F(function (S) { S.screen = 'cats'; S.menu = false; })] },
+      { say: 'Escribí el <b>nombre</b>, la descripción y el orden.', acts: [M('[data-t="c.n"]'), C, T('c.n', 'Escapadas de invierno'), M('[data-t="c.d"]'), C, T('c.d', 'Salidas de junio a agosto'), M('[data-t="c.o"]'), C, T('c.o', '6')] },
+      { say: 'Tildá <b>active</b> y tocá el botón azul de guardar.', acts: [M('[data-b=activo]'), C, F(function (S) { S.c.on = true; }), M('[data-b=savecat]'), C, F(function (S) { S.cats.push({ n: S.c.n, d: S.c.d, o: S.c.o, on: true, df: false }); S.justAdded = true; S.c = { n: '', d: '', o: '', on: false }; S.toast = 'Categoría guardada'; })] }
     ] },
     { id: 'nuevo', title: 'Nuevo banner', steps: [
-      { say: 'Abrí <b>Nuevo banner</b> desde el menú.', acts: [F(function (S) { S.toast = ''; }), M('[data-n=banners]'), C, F(function (S) { S.screen = 'newbanner'; S.menu = false; })] },
-      { say: 'Elegí una <b>categoría</b> ya cargada.', acts: [M('[data-b=select]'), C, F(function (S) { S.dd = true; }), M('[data-b=opt1]'), C, F(function (S) { S.cat = S.cats[1] ? S.cats[1].n : S.cats[0].n; S.dd = false; })] },
-      { say: 'Tocá <b>Siguiente</b> y mirá las tres plantillas.', acts: [M('[data-b=next1]'), C, F(function (S) { S.screen = 'template'; }), M('[data-b=tpl1]'), C, F(function (S) { S.tpl = 1; }), W(700), M('[data-b=tpl2]'), C, F(function (S) { S.tpl = 2; })] },
-      { say: 'Quedate con la <b>ficha clásica</b>. La vista previa cambia sola.', acts: [M('[data-b=tpl0]'), C, F(function (S) { S.tpl = 0; }), M('[data-b=next2]'), C, F(function (S) { S.screen = 'form'; })] }
+      { say: 'Abrí <b>Editor de banners</b> desde Sitio Web.', acts: [F(function (S) { S.toast = ''; S.justAdded = false; }), M('[data-n=create]'), C, F(function (S) { S.screen = 'create'; S.menu = false; })] },
+      { say: 'En el paso 1 elegí la <b>categoría</b>. Con eso se habilita el resto.', acts: [M('[data-b=select]'), C, F(function (S) { S.dd = true; }), M('[data-b=opt2]'), C, F(function (S) { S.cat = S.cats[2] ? S.cats[2].n : S.cats[0].n; S.dd = false; })] }
     ] },
     { id: 'armar', title: 'Armar el banner', steps: [
-      { say: 'Escribí el <b>título</b> de tu paquete.', acts: [M('[data-t="b.title"]'), C, T('b.title', 'Bariloche en invierno')] },
-      { say: 'Sumá <b>tags</b> y elegí el color de cada uno.', acts: [M('[data-t="b.tg0"]'), C, T('b.tg0', 'Aéreo incluido'), M('[data-b=col0]'), C, F(function (S) { S.b.tc0 = 2; }), M('[data-t="b.tg1"]'), C, T('b.tg1', 'Hotel 4★')] },
-      { say: 'Los <b>beneficios</b> son obligatorios.', acts: [M('[data-t="b.bl0"]'), C, T('b.bl0', '7 noches con desayuno'), M('[data-t="b.bl1"]'), C, T('b.bl1', 'Traslados incluidos'), M('[data-t="b.bl2"]'), C, T('b.bl2', 'Excursión al Cerro Catedral')] },
-      { say: 'Indicá <b>precio</b>, detalle, vigencia y orden (el 1 sale primero).', acts: [M('[data-t="b.price"]'), C, T('b.price', 'USD 1.290'), M('[data-t="b.detail"]'), C, T('b.detail', 'por persona'), M('[data-t="b.from"]'), C, T('b.from', '01/06'), M('[data-t="b.to"]'), C, T('b.to', '30/08'), M('[data-t="b.order"]'), C, T('b.order', '1')] },
-      { say: 'Mirá cómo queda: <b>cada número coincide con un campo</b>.', acts: [F(function (S) { S.nums = true; }), W(2600), F(function (S) { S.nums = false; })] },
-      { say: 'Subí la <b>imagen</b> que prefieras.', acts: [F(function (S) { S.screen = 'media'; }), M('[data-b=upload]'), C, F(function (S) { S.b.img = true; })] },
-      { say: 'Elegí hasta <b>4 íconos</b> y su color.', acts: [M('[data-b=ic-plane]'), C, F(function (S) { S.b.icons.push('plane'); }), M('[data-b=ic-hotel]'), C, F(function (S) { S.b.icons.push('hotel'); }), M('[data-b=ic-food]'), C, F(function (S) { S.b.icons.push('food'); }), M('[data-b=sw1]'), C, F(function (S) { S.b.ic = 1; })] },
-      { say: 'Probá el <b>relleno</b> y el <b>degradé oscuro</b>.', acts: [M('[data-b=fill]'), C, F(function (S) { S.b.fill = true; }), M('[data-b=grad]'), C, F(function (S) { S.b.grad = true; })] }
+      { say: 'Escribí el <b>título</b> y hasta 3 <b>tags</b>.', acts: [M('[data-t="b.title"]'), C, T('b.title', 'Bariloche en invierno'), M('[data-t="b.tg0"]'), C, T('b.tg0', 'Aéreo incluido'), M('[data-t="b.tg1"]'), C, T('b.tg1', 'Hotel 4★')] },
+      { say: 'Sumá los <b>bullets</b> con los beneficios.', acts: [M('[data-t="b.bl0"]'), C, T('b.bl0', '7 noches con desayuno'), M('[data-t="b.bl1"]'), C, T('b.bl1', 'Traslados incluidos')] },
+      { say: 'Completá <b>precio</b>, su descripción, la vigencia y el orden.', acts: [M('[data-t="b.price"]'), C, T('b.price', 'USD 1.290'), M('[data-t="b.pdesc"]'), C, T('b.pdesc', 'por persona'), M('[data-t="b.detail"]'), C, T('b.detail', 'Impuestos incluidos'), M('[data-t="b.to"]'), C, T('b.to', '30/03/2027'), M('[data-t="b.order"]'), C, T('b.order', '1')] },
+      { say: 'Tocá <b>Seleccionar</b> para cargar la imagen principal.', acts: [M('[data-b=upload]'), C, F(function (S) { S.b.img = true; })] },
+      { say: 'Elegí hasta <b>4 íconos</b>. Podés usarlos con o sin relleno.', acts: [M('[data-b=ic-aloj]'), C, F(function (S) { S.b.icons.push('aloj'); }), M('[data-b=ic-trasl]'), C, F(function (S) { S.b.icons.push('trasl'); }), M('[data-b=ic-vuelo]'), C, F(function (S) { S.b.icons.push('vuelo'); }), M('[data-b=fill]'), C, F(function (S) { S.b.fill = true; })] },
+      { say: 'En el paso 3 elegí la <b>plantilla</b>. La vista previa cambia sola.', acts: [M('[data-b=tpl1]'), C, F(function (S) { S.tpl = 1; }), W(800), M('[data-b=tpl0]'), C, F(function (S) { S.tpl = 0; })] },
+      { say: 'Si querés, sumá un <b>degradé oscuro</b> sobre la imagen.', acts: [M('[data-b=gr1]'), C, F(function (S) { S.grad = 1; }), F(function (S) { S.nums = true; }), W(2200), F(function (S) { S.nums = false; })] }
     ] },
     { id: 'publicar', title: 'Publicar', steps: [
-      { say: 'Guardá con el botón verde <b>Guardar publicación</b>.', acts: [M('[data-b=next3]'), C, F(function (S) { S.screen = 'publish'; }), M('[data-b=save]'), C, F(function (S) { S.saved = true; S.toast = 'Publicación guardada'; })] },
-      { say: 'Tocá <b>Publicar</b>: ¡tu banner ya está en tu web!', acts: [F(function (S) { S.toast = ''; }), M('[data-b=pub]'), C, F(function (S) { S.published = true; S.toast = 'Publicado'; })] }
+      { say: 'Tocá <b>Guardar publicación y continuar</b>.', acts: [M('[data-b=save]'), C, F(function (S) { S.screen = 'preview'; S.saved = true; S.toast = 'Publicación guardada'; })] },
+      { say: 'Revisá la vista previa y tocá <b>Publicar</b>.', acts: [F(function (S) { S.toast = ''; }), M('[data-b=pub]'), C, F(function (S) { S.published = true; S.toast = 'Banner publicado'; })] }
     ] }
   ];
 
@@ -192,7 +209,7 @@
     this.sc = sc; this.root = root; this.chapters = chapters;
     this.flat = [];
     chapters.forEach(function (ch, ci) { ch.steps.forEach(function (st, si) { self.flat.push({ ch: ci, st: st, first: si === 0 }); }); });
-    this.n = 0; this.S = sc.initial(); this.tok = 0; this.auto = false; this.manual = false; this.busy = false; this.pending = null;
+    this.n = 0; this.S = sc.initial(); this.tok = 0; this.auto = false; this.busy = false;
     this.build();
     this.render();
     this.fit();
@@ -204,13 +221,13 @@
     r.innerHTML =
       '<div class="sim-chips" role="tablist"></div>' +
       '<div class="sim-wrap"><div class="sim-stage" aria-label="Simulación de la intranet de Grupo GEA">' +
-      '<div class="sim-bar"><i></i><i></i><i></i><span>intranet.grupogea.la</span></div>' +
+      '<div class="sim-bar"><i></i><i></i><i></i><span>Demostración animada · no es la intranet real</span></div>' +
       '<div class="sim-app"><div class="sim-side"></div><div class="sim-col"><div class="sim-hd"></div><div class="sim-main"></div></div></div>' +
       '<div class="sim-toast"></div><div class="sim-cursor" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 2l15 9-7 2 4 8-3 1-4-8-5 5z" fill="#0A1B45" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><b class="rip"></b></div>' +
       '</div></div>' +
       '<div class="sim-cap"><div class="sim-cap-t"><span class="sim-n"></span><p></p></div><div class="sim-prog"><i></i></div></div>' +
-      '<div class="sim-ctl"><button data-a="prev" aria-label="Paso anterior">‹ Anterior</button><button data-a="play" class="main">▶ Ver</button><button data-a="next" aria-label="Paso siguiente">Siguiente ›</button><button data-a="redo" aria-label="Empezar de nuevo">↺ Repetir</button><button data-a="manual" class="mode" aria-pressed="false">✋ Hacelo vos</button></div>' +
-      '<div class="sim-start" role="dialog" aria-label="Cómo querés aprender"><div class="sim-start-in"><strong>Esta es una copia de la intranet</strong><p>Practicá tranquila/o: lo que toques acá no cambia nada en tu web.</p><button type="button" data-s="watch" class="go">▶ Mirar cómo se hace</button><button type="button" data-s="try" class="try">✋ Probarlo yo</button></div></div>';
+      '<div class="sim-ctl"><button data-a="prev" aria-label="Paso anterior">‹ Anterior</button><button data-a="play" class="main">▶ Ver</button><button data-a="next" aria-label="Paso siguiente">Siguiente ›</button><button data-a="redo" aria-label="Empezar de nuevo">↺ Repetir</button></div>' +
+      '<div class="sim-start" role="dialog" aria-label="Cómo se hace"><div class="sim-start-in"><strong>Mirá cómo se hace en la intranet</strong><p>Es una demostración animada con datos de ejemplo. No cambia nada de tu web.</p><button type="button" data-s="watch" class="go">▶ Mirar cómo se hace</button></div></div>';
     this.stage = r.querySelector('.sim-stage'); this.wrap = r.querySelector('.sim-wrap');
     this.side = r.querySelector('.sim-side'); this.hd = r.querySelector('.sim-hd'); this.main = r.querySelector('.sim-main');
     this.cursor = r.querySelector('.sim-cursor'); this.toast = r.querySelector('.sim-toast');
@@ -222,14 +239,12 @@
     r.querySelector('.sim-ctl').addEventListener('click', function (e) {
       var a = e.target.closest('button'); if (!a) return; var k = a.getAttribute('data-a');
       if (k === 'play') self.togglePlay(); else if (k === 'next') self.step(1); else if (k === 'prev') self.step(-1);
-      else if (k === 'redo') self.goto(0, true); else if (k === 'manual') self.toggleManual(a);
+      else if (k === 'redo') self.goto(0, true);
     });
-    this.stage.addEventListener('click', function (e) { if (self.pending) self.pending(e); });
     var st = r.querySelector('.sim-start'); this.wrap.appendChild(st);
     st.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return; var k = b.getAttribute('data-s');
       st.classList.add('gone'); setTimeout(function () { st.remove(); }, 300);
-      if (k === 'try') self.toggleManual(r.querySelector('[data-a=manual]'));
       self.togglePlay();
     });
     r.querySelector('.sim-ctl').addEventListener('click', function () { if (st.parentNode) { st.classList.add('gone'); setTimeout(function () { if (st.parentNode) st.remove(); }, 300); } }, true);
@@ -251,7 +266,10 @@
 
   Sim.prototype.render = function () {
     var S = this.S;
+    var sst = this.side.scrollTop;
     this.side.innerHTML = this.sc.nav(S); this.hd.innerHTML = head(S);
+    this.side.scrollTop = sst;
+    var op = this.side.querySelector('.n-it.open'); if (op && !this.narrow) this.side.scrollTop = Math.max(0, op.offsetTop - 12);
     this.main.innerHTML = this.sc.screens[S.screen](S);
     this.stage.classList.toggle('menu-open', !!S.menu);
     this.toast.textContent = S.toast || ''; this.toast.classList.toggle('on', !!S.toast);
@@ -264,8 +282,8 @@
   Sim.prototype.check = function (tok) { if (tok !== this.tok) throw CANCEL; };
 
   Sim.prototype.moveTo = async function (sel, tok, instant) {
+    if (this.narrow && sel.indexOf('[data-n=') === 0 && !this.S.menu) { this.S.menu = true; this.render(); await sleep(instant ? 0 : 450); this.check(tok); }
     var el = this.stage.querySelector(sel);
-    if (!el && this.narrow && sel.indexOf('[data-n=') === 0) { this.S.menu = true; this.render(); el = this.stage.querySelector(sel); await sleep(instant ? 0 : 450); }
     if (!el) return null;
     if (instant) return el;
     var main = this.main;
@@ -283,15 +301,6 @@
 
   Sim.prototype.click = async function (el, tok, instant) {
     if (instant) return;
-    if (this.manual && el) {
-      var self = this;
-      el.classList.add('sim-hint');
-      await new Promise(function (res, rej) {
-        self.pending = function (e) { if (el.contains(e.target) || e.target.closest('[data-n]') === el) { self.pending = null; res(); } };
-        self.cancelPending = function () { self.pending = null; rej(CANCEL); };
-      });
-      el.classList.remove('sim-hint'); this.check(tok);
-    }
     this.cursor.classList.remove('rip-go'); void this.cursor.offsetWidth; this.cursor.classList.add('rip-go');
     await sleep(220); this.check(tok);
   };
@@ -320,7 +329,6 @@
 
   Sim.prototype.goto = async function (n, animate) {
     this.tok++; var tok = this.tok; this.auto = false; this.setPlay();
-    if (this.cancelPending) { try { this.cancelPending(); } catch (e) {} this.cancelPending = null; }
     this.S = this.sc.initial(); this.render(); this.cursor.classList.remove('on');
     try { for (var i = 0; i < n; i++) await this.exec(i, true, tok); } catch (e) {}
     this.render(); this.n = n; this.caption();
@@ -353,7 +361,7 @@
       var before = this.tok;
       await this.playOne();
       if (!this.auto || this.tok !== before + 1) break;
-      await sleep(this.manual ? 200 : 1100);
+      await sleep(1100);
     }
     if (this.n >= this.flat.length) this.auto = false;
     this.setPlay();
@@ -361,13 +369,7 @@
 
   Sim.prototype.setPlay = function () {
     var b = this.root.querySelector('[data-a=play]');
-    b.textContent = this.auto ? '❚❚ Pausa' : (this.n >= this.flat.length ? '↺ Ver de nuevo' : (this.manual ? '▶ Empezar' : '▶ Ver'));
-  };
-
-  Sim.prototype.toggleManual = function (btn) {
-    this.manual = !this.manual; btn.setAttribute('aria-pressed', this.manual); btn.classList.toggle('on', this.manual);
-    this.goto(this.chapterStart(this.flat[Math.min(this.n, this.flat.length - 1)].ch));
-    this.root.setAttribute('data-mode', this.manual ? 'manual' : 'auto'); this.setPlay();
+    b.textContent = this.auto ? '❚❚ Pausa' : (this.n >= this.flat.length ? '↺ Ver de nuevo' : '▶ Ver');
   };
 
   Sim.prototype.chapterStart = function (ci) { for (var i = 0; i < this.flat.length; i++) if (this.flat[i].ch === ci) return i; return 0; };
@@ -378,7 +380,7 @@
     var done = this.n >= this.flat.length && running == null;
     var f = this.flat[i];
     this.root.querySelector('.sim-n').textContent = done ? '✓' : (i + 1) + '/' + this.flat.length;
-    this.root.querySelector('.sim-cap p').innerHTML = done ? '¡Listo! Ya sabés hacerlo. Tocá <b>↺ Repetir</b> para verlo de nuevo o probalo vos con <b>✋ Hacelo vos</b>.' : f.st.say;
+    this.root.querySelector('.sim-cap p').innerHTML = done ? '¡Listo! Tocá <b>↺ Repetir</b> si querés verlo de nuevo.' : f.st.say;
     this.root.querySelector('.sim-prog i').style.width = Math.round(100 * (running != null ? i : this.n) / this.flat.length) + '%';
     var cur = f.ch;
     [].forEach.call(this.root.querySelectorAll('.sim-chip'), function (c) { c.classList.toggle('on', +c.getAttribute('data-ch') === cur); });
@@ -386,7 +388,7 @@
   };
 
   var SC = { banners: { initial: initial, nav: nav, screens: SCREENS, chapters: CHAPTERS } };
-  window.__SIM = { esc: esc, inp: inp, getv: getv, setv: setv, M: M, C: C, T: T, F: F, W: W, TAGCOL: TAGCOL, ICON: ICON, head: head, register: function (k, sc) { SC[k] = sc; } };
+  window.__SIM = { esc: esc, inp: inp, getv: getv, setv: setv, M: M, C: C, T: T, F: F, W: W, TAGCOL: TAGCOL, ICON: ICON, head: head, NAVICO: NAVICO, register: function (k, sc) { SC[k] = sc; } };
   function boot() {
     [].forEach.call(document.querySelectorAll('[data-sim]'), function (el) {
       var sc = SC[el.getAttribute('data-sim')]; if (!sc) return;

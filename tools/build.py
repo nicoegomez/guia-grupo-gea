@@ -6,7 +6,7 @@ import html, sys, os, datetime
 sys.path.insert(0, os.path.dirname(__file__))
 from content import *
 
-V = datetime.date.today().strftime("%Y%m%d")
+V = datetime.datetime.now().strftime("%Y%m%d%H%M")
 e = html.escape
 
 ICONS = {
