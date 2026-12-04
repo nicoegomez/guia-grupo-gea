@@ -20,131 +20,152 @@
   }
   function live(fn) { return function (S, main) { var h = main.querySelector('.pv-host'); if (h) h.innerHTML = fn(S); }; }
 
-  /* =============== MI WEB =============== */
-  var WSEC = ['Identidad', 'Textos', 'Contacto', 'Footer'];
+  /* ---- Menú real de la intranet (cuenta de agencia con web activa) ---- */
+  var RMENU = [['dash', 'Inicio', 'home'], ['x1', 'Acuerdos', 'hand', 1], ['x2', 'Administración Grupo GEA', 'doc', 1], ['x3', 'Administración Travel GEA', 'doc', 1], ['x4', 'Capacitación', 'cap', 1], ['x5', 'Marketing', 'bulb'], ['x6', 'Novedades', 'mega', 1], ['x7', 'Agencia', 'store', 1]];
+  var RSUB = [['custom', 'Personalizar', 1], ['s1', 'Secciones'], ['s2', 'Categorías'], ['s3', 'Editor de banners', 1], ['s4', 'Listado de banners'], ['s5', 'Menú'], ['s6', 'Fee de aéreos'], ['s7', 'Configuración de métricas']];
+  function rnav(S) {
+    var N = X.NAVICO, h = '<div class="sim-nav">', open = S.open === 'sitio';
+    function it(id, label, ico, sub, on, nw) { return '<div class="n-it' + (on ? ' on' : '') + '" data-n="' + id + '"><span class="n-ico">' + N[ico] + '</span><span class="n-l">' + label + '</span>' + (nw ? '<i class="n-new">NUEVO</i>' : (sub ? '<span class="n-ar">›</span>' : '')) + '</div>'; }
+    RMENU.forEach(function (m) { h += it(m[0], m[1], m[2], m[3], S.screen === m[0] && m[0] === 'dash'); });
+    h += '<div class="n-it' + (open ? ' open' : '') + '" data-n="sitio"><span class="n-ico">' + N.web + '</span><span class="n-l">Sitio Web</span><span class="n-ar">' + (open ? '⌄' : '›') + '</span></div>';
+    if (open) h += '<div class="n-sub">' + RSUB.map(function (s) { return '<div class="n-s' + (S.screen === s[0] ? ' on' : '') + '" data-n="' + s[0] + '"><span>' + s[1] + '</span>' + (s[2] ? '<i class="n-new">NUEVO</i>' : '') + '</div>'; }).join('') + '</div>';
+    h += it('cont', 'Contenido', 'web', 0, S.screen === 'list' || S.screen === 'edit', 1) + it('x8', 'Consultas', 'chat', 0, false) + it('x9', 'Paquetes', 'store', 1, false);
+    return h + '</div>';
+  }
+  var ACC = ['#F1C050', '#1650C0', '#16A34A', '#DC2626'];
+  function acs(sel, p) { return '<div class="icrow">' + ACC.map(function (c, i) { return '<i class="sw' + (sel === i ? ' on' : '') + '" data-b="' + p + i + '" style="background:' + c + '"></i>'; }).join('') + '<span class="hex">' + ACC[sel] + '</span></div>'; }
+  function seg(a, b, on, p) { return '<div class="seg"><span class="' + (!on ? 'on' : '') + '" data-b="' + p + '0">' + a + '</span><span class="' + (on ? 'on' : '') + '" data-b="' + p + '1">' + b + '</span></div>'; }
+  function dash(txt, a, b) { return '<div class="ttl"><h2>Inicio</h2></div><p class="hint">' + txt + '</p><div class="cards2"><div class="newsc"><div class="nimg b"></div><b>' + a + '</b><small>Novedades</small></div><div class="newsc"><div class="nimg c"></div><b>' + b + '</b><small>Novedades</small></div></div>'; }
+
+  /* =============== PERSONALIZAR (Sitio Web › Personalizar) =============== */
+  var PCOL = ['#1F4FBF', '#7B2D5B', '#E0A030', '#16825D'], FIND = ['Paquetes', 'Vuelos', 'Hoteles (BM)', 'Hoteles (URL)', 'Traslados', 'Actividades', 'Autos'];
   function winit() {
-    return { screen: 'dash', open: '', toast: '', sec: 0, published: false,
-      w: { tpl: -1, logo: false, hero: false, col: 0, dark: 0, title: '', desc: '', tcol: 0, pos: 1, phrase: '', ic: [false, false, false, false], first: 0, ctP: false, ctM: false, phone: '', mail: '', social: '', fdes: -1, about: '', addr: '', lk: [false, false, false], flogo: false } };
+    return { screen: 'dash', open: '', toast: '', ac: '', published: false,
+      z: { tpl: 0, logo: false, hero: false, col: 0, dark: 0, desc: true, title: '', sub: '', pos: 1, ord: FIND.slice(), ctP: false, ctM: false, ctW: false, phone: '', mail: '', wa: '', ig: '', fb: '', yt: '', li: '', tk: '', x: '', fd: 0, about: '', lk: '', flogo: '', mob: false } };
   }
   function wprev(S) {
-    var w = S.w, acc = COL[w.col], al = ['flex-start', 'center', 'flex-end'][w.pos], ta = ['left', 'center', 'right'][w.pos];
-    var bg = w.hero ? 'linear-gradient(180deg,#4f9bf0,#b7dcff 70%,#e4f1ff)' : '#e5ebf7', ov = [0, .28, .52][w.dark];
-    var tabs = ['Paquetes', 'Vuelos', 'Hoteles', 'Autos'], ord = tabs.slice(w.first).concat(tabs.slice(0, w.first));
-    var ics = ['Seguro', 'Asistencia', 'Ofertas', 'Contacto'].filter(function (x, i) { return w.ic[i]; }).map(function (x) { return '<span class="wp-ic" style="color:' + acc + '">● ' + x + '</span>'; }).join('');
-    var soc = w.social ? '<span class="wp-soc"><i></i><i></i><i></i></span>' : '';
-    var ct = (w.ctP || w.ctM) ? '<div class="wp-ct">' + (w.ctP ? '☎ ' + esc(w.phone || '011 0000-0000') : '') + (w.ctM ? '  ✉ ' + esc(w.mail || 'hola@tuagencia.com') : '') + soc + '</div>' : '';
-    var lks = ['Quiénes somos', 'Términos', 'Contacto'].filter(function (x, i) { return w.lk[i]; }).join(' · ');
-    var ft = w.fdes < 0 ? '<div class="wp-ft off">Footer</div>' : '<div class="wp-ft ' + (w.fdes === 0 ? 'c' : 'd') + '"><div><b>Sobre nosotros</b><p>' + (esc(w.about) || '…') + '</p><small>' + esc(w.addr) + '</small></div><div><small>' + lks + '</small>' + (w.flogo ? '<span class="wp-fl"></span>' : '') + '</div></div>';
-    return '<div class="wp wp-t' + Math.max(0, w.tpl) + '">' + ct + '<div class="wp-nav">' + (w.logo ? '<span class="wp-logo"><b>MI</b> Agencia</span>' : '<span class="wp-logo ph">Tu logo</span>') + '<span>Inicio</span><span>Paquetes</span><span>Contacto</span></div>' +
-      '<div class="wp-hero" style="background:' + bg + '"><i class="wp-ov" style="background:rgba(8,18,45,' + ov + ')"></i><div class="wp-tx" style="align-items:' + al + ';text-align:' + ta + ';color:' + (w.tcol ? '#0A1B45' : '#fff') + '"><h4>' + (esc(w.title) || 'Tu título acá') + '</h4><p>' + (esc(w.desc) || 'Una descripción breve de tu agencia.') + '</p></div>' +
-      '<div class="wp-box"><div class="wp-tabs">' + ord.map(function (t, i) { return '<span class="' + (i === 0 ? 'on" style="background:' + acc : '') + '">' + t + '</span>'; }).join('') + '</div><div class="wp-in">' + (esc(w.phrase) || '¿A dónde querés viajar?') + '<b style="background:' + acc + '">Buscar</b></div><div class="wp-ics">' + ics + '</div></div></div>' + ft + '</div>';
+    var z = S.z, c = PCOL[z.col], al = ['flex-start', 'center', 'flex-end'][z.pos], ov = [.15, .35, .55][z.dark], inst = z.tpl === 1;
+    var ct = (!inst && (z.ctP || z.ctM || z.ctW)) ? '<div class="pz-ct">' + (z.ctP ? '☎ ' + esc(z.phone || '011 4555-1234') + '  ' : '') + (z.ctM ? '✉ ' + esc(z.mail || 'hola@prativiajes.com') + '  ' : '') + (z.ctW ? '◔ WhatsApp' : '') + '</div>' : '';
+    var soc = ['ig', 'fb', 'yt', 'li', 'tk', 'x'].filter(function (k) { return z[k]; }).length ? '<span class="pz-soc"><i></i><i></i><i></i></span>' : '';
+    var hero = inst ? '' : '<div class="pz-hero' + (z.hero ? ' img' : '') + '" style="' + (z.hero ? '' : 'background:' + c) + '"><i class="pz-ov" style="background:rgba(10,20,45,' + ov + ')"></i><div class="pz-tx" style="align-items:' + al + ';text-align:' + ['left', 'center', 'right'][z.pos] + '"><h4>' + (esc(z.title) || 'Escribe el título aquí') + '</h4>' + (z.desc ? '<p>' + (esc(z.sub) || 'Escribe la descripción aquí') + '</p>' : '') + '</div>' +
+      '<div class="pz-tabs">' + z.ord.slice(0, 4).map(function (t, i) { return '<span class="' + (i === 0 ? 'on' : '') + '">' + t + '</span>'; }).join('') + '</div></div>';
+    var ft = '<div class="pz-ft ' + (z.fd === 1 ? 'inst' : '') + '"><b>Sobre nosotros</b><p>' + (esc(z.about) || 'Texto institucional de tu agencia.') + '</p>' + (z.lk ? '<small>' + esc(z.lk) + '</small>' : '') + (z.flogo ? '<span class="pz-fl">logo</span>' : '') + '</div>';
+    return '<div class="pzv' + (z.mob ? ' mob' : '') + '">' + ct + '<div class="pz-top" style="background:' + c + '">' + (z.logo ? '<span class="pz-logo"><b>PV</b> Prati Viajes</span>' : '<span class="pz-logo ph">Tu logo</span>') + soc + '<span class="pz-res">⌕ Reservá Online</span></div>' + hero + ft + '</div>';
+  }
+  function pacc(S, id, label, body) {
+    var on = S.ac === id;
+    return '<div class="acc' + (on ? ' on' : '') + '"><div class="acc-h" data-b="ac-' + id + '"><span>' + label + '</span><i>' + (on ? '−' : '+') + '</i></div>' + (on ? '<div class="acc-b">' + body + '</div>' : '') + '</div>';
   }
   var WEB = {
-    hn: 700, hd: 560,
+    hn: 760, hd: 560,
     initial: winit,
-    nav: function (S) { return mkNav(S, [{ id: 'dash', label: 'Inicio' }, { id: 'a', label: 'Acuerdos' }, { id: 'sitio', label: 'Sitio web', subs: [{ id: 'custom', label: 'Personalizar', on: ['custom'] }, { id: 'c2', label: 'Contenidos', on: [] }] }, { id: 'b', label: 'Marketing' }, { id: 'c', label: 'Consultas' }]); },
+    nav: rnav,
     live: live(wprev),
     screens: {
-      dash: function () { return '<h2>Inicio</h2><p class="hint">Abrí <b>Sitio web</b> en el menú para editar tu web.</p><div class="cards2"><div class="newsc"><div class="nimg a"></div><b>Activá tu web en 24 hs</b><small>Novedades</small></div><div class="newsc"><div class="nimg b"></div><b>Nuevo editor de contenidos</b><small>Noticias</small></div></div>'; },
+      dash: function () { return dash('Abrí <b>Sitio Web › Personalizar</b> en el menú para armar el header y el footer de tu web.', 'Activá tu web en 24 hs', 'Gestioná los Fees Aéreos de tu web'); },
       custom: function (S) {
-        var w = S.w, pills = '<div class="pills">' + WSEC.map(function (n, i) { return '<span class="pl' + (S.sec === i ? ' on' : '') + '" data-b="sec' + i + '">' + n + '</span>'; }).join('') + '</div>', f = '';
-        if (S.sec === 0) {
-          f = '<div class="lbl">Template</div>' + oc(['Clásico', 'Moderno', 'Visual'], w.tpl, 'tpl') +
-            '<div class="up" data-b="logo"><b>' + (w.logo ? '✓ logo-agencia.png' : 'Cargar logo (PNG)') + '</b></div>' +
-            '<div class="up" data-b="hero"><b>' + (w.hero ? '✓ imagen-principal.jpg' : 'Imagen principal') + '</b><small>Se ve en escritorio y celular</small></div>' +
-            '<div class="lbl">Color del buscador</div>' + sw(w.col, 'sw') +
-            '<div class="lbl">Fondo de la imagen</div><div class="dark" data-b="dark"><i style="left:' + (w.dark * 46) + '%"></i></div>';
-        } else if (S.sec === 1) {
-          f = inp(S, 'w.title', 'w.title', 'Título', 'full') + inp(S, 'w.desc', 'w.desc', 'Descripción', 'full') +
-            '<div class="lbl">Color del texto</div>' + oc(['Blanco', 'Azul oscuro'], w.tcol, 'tc') +
-            '<div class="lbl">Ubicación del texto</div>' + oc(['Izquierda', 'Centro', 'Derecha'], w.pos, 'pos') +
-            inp(S, 'w.phrase', 'w.phrase', 'Frase del buscador', 'full') +
-            ['Seguro', 'Asistencia', 'Ofertas', 'Contacto'].map(function (n, i) { return tg(w.ic[i], 'Ícono ' + n, 'ic' + i); }).join('') +
-            '<div class="lbl">Buscador que se muestra primero</div>' + oc(['Paquetes', 'Vuelos', 'Hoteles', 'Autos'], w.first, 'first');
-        } else if (S.sec === 2) {
-          f = tg(w.ctP, 'Mostrar teléfono', 'ctp') + inp(S, 'w.phone', 'w.phone', 'Teléfono', 'full') + tg(w.ctM, 'Mostrar mail', 'ctm') + inp(S, 'w.mail', 'w.mail', 'Mail de contacto', 'full') +
-            inp(S, 'w.social', 'w.social', 'URL de Instagram', 'full');
-        } else {
-          f = '<div class="lbl">Diseño del footer</div>' + oc(['Institucional', 'Estándar'], w.fdes, 'fd') + inp(S, 'w.about', 'w.about', 'Sobre nosotros', 'full') + inp(S, 'w.addr', 'w.addr', 'Dirección y horario', 'full') +
-            ['Quiénes somos', 'Términos', 'Contacto'].map(function (n, i) { return tg(w.lk[i], 'Enlace: ' + n, 'lk' + i); }).join('') + tg(w.flogo, 'Agregar logos relacionados', 'flogo') +
-            '<button class="btn green" data-b="publish">' + (S.published ? '✓ Publicada' : 'Publicar') + '</button>';
-        }
-        return '<h2>Personalizar tu web</h2>' + pills + '<div class="two"><div class="fl">' + f + '</div><div class="pv-host">' + wprev(S) + '</div></div>';
+        var z = S.z, A = function (id, l, b) { return pacc(S, id, l, b); };
+        var order = z.ord.map(function (n, i) { return '<div class="ordr"><span>⋮⋮ ' + n + '</span><b data-b="up' + i + '">↑</b><b>↓</b></div>'; }).join('');
+        var h = '<div class="pz-h"><h2>Personalizar</h2><p class="sub">Configurá la información visible y previsualizá la web de la agencia en el panel principal.</p></div><div class="pz"><aside class="pz-side"><h3>Personalizador del header</h3><p class="ht">Revisá la identidad, los buscadores, los datos de contacto y la imagen principal.</p>' +
+          A('id', 'Identidad visual', '<div class="lbl">Template del header</div>' + oc(['Portada', 'Institucional', 'Compacto', 'Carrusel', 'Video'], z.tpl, 'tpl') +
+            '<div class="up" data-b="logo"><b>' + (z.logo ? '✓ logo-prati.png' : 'Logo de la agencia') + '</b><small>Se adapta automáticamente al espacio disponible sin deformarse.</small></div>' +
+            '<div class="up" data-b="hero"><b>' + (z.hero ? '✓ portada.jpg' : 'Imagen de fondo') + '</b><small>Recomendado: 1600 × 900 px o proporción panorámica.</small></div>' +
+            '<div class="lbl">Color principal</div><div class="icrow">' + PCOL.map(function (c, i) { return '<i class="sw' + (z.col === i ? ' on' : '') + '" data-b="sw' + i + '" style="background:' + c + '"></i>'; }).join('') + '</div>' +
+            '<div class="lbl">Oscurecer imagen</div><div class="dark" data-b="dark"><i style="left:' + (z.dark * 46) + '%"></i></div>') +
+          A('tx', 'Texto sobre la imagen', tg(z.desc, 'Mostrar descripción', 'sd') + inp(S, 'z.title', 'z.title', 'Título', 'full') + inp(S, 'z.sub', 'z.sub', 'Descripción', 'full') + '<div class="lbl">Alineación del texto</div>' + oc(['Izquierda', 'Centro', 'Derecha'], z.pos, 'pos')) +
+          A('bu', 'Buscadores', '<p class="ht">Arrastrá los buscadores o usá las flechas para modificar el orden en que aparecen.</p>' + order) +
+          A('co', 'Datos de contacto', tg(z.ctP, 'Mostrar teléfono', 'ctp') + inp(S, 'z.phone', 'z.phone', 'Teléfono', 'full') + tg(z.ctM, 'Mostrar correo', 'ctm') + inp(S, 'z.mail', 'z.mail', 'Correo electrónico', 'full') + tg(z.ctW, 'Mostrar WhatsApp', 'ctw') + inp(S, 'z.wa', 'z.wa', 'Número de WhatsApp', 'full')) +
+          A('so', 'Redes sociales', inp(S, 'z.ig', 'z.ig', 'Instagram · URL o usuario', 'full') + inp(S, 'z.fb', 'z.fb', 'Facebook · URL o usuario', 'full') + '<p class="ht">También: YouTube, LinkedIn, TikTok y X.</p>') +
+          '<h3 class="pz-f">Personalizador del footer</h3><p class="ht">El footer toma como referencia el color principal, los datos de contacto y las redes sociales del header.</p>' +
+          A('fi', 'Identidad visual', '<div class="lbl">Template del footer</div>' + oc(['Estándar', 'Institucional'], z.fd, 'fd')) +
+          A('ab', 'Sobre nosotros', '<p class="ht">Texto institucional previsto para la ventana emergente. Máximo 1000 caracteres.</p>' + inp(S, 'z.about', 'z.about', 'Sobre nosotros', 'full')) +
+          A('en', 'Enlaces', inp(S, 'z.lk', 'z.lk', 'Otros enlaces · URL', 'full')) +
+          A('lg', 'Logos del footer', '<p class="ht">Los logos se adaptarán automáticamente sin deformarse y se mostrarán después del logo de GEA.</p>' + inp(S, 'z.flogo', 'z.flogo', 'URL del logo', 'full')) +
+          '</aside><div class="pz-main"><div class="pz-bar">' + seg('Escritorio', 'Móvil', z.mob, 'vw') + '</div><div class="pv-host">' + wprev(S) + '</div><div class="pz-act"><span class="btn out">Previsualizar</span><span class="btn" data-b="publish">' + (S.published ? '✓ Publicado' : 'Publicar') + '</span></div></div></div>';
+        return h;
       }
     },
     chapters: [
       { id: 'ingreso', title: 'Entrar', steps: [
-        { say: 'En el menú entrá a <b>Sitio web › Personalizar</b>.', acts: [M('[data-n=sitio]'), C, F(function (S) { S.open = 'sitio'; }), M('[data-n=custom]'), C, F(function (S) { S.screen = 'custom'; S.sec = 0; })] }
+        { say: 'En el menú abrí <b>Sitio Web</b> y tocá <b>Personalizar</b>.', acts: [M('[data-n=sitio]'), C, F(function (S) { S.open = 'sitio'; }), M('[data-n=custom]'), C, F(function (S) { S.screen = 'custom'; S.ac = 'id'; })] }
       ] },
       { id: 'identidad', title: 'Identidad', steps: [
-        { say: 'Elegí tu <b>template</b>: es el formato de tu sitio.', acts: [M('[data-b=tpl1]'), C, F(function (S) { S.w.tpl = 1; })] },
-        { say: 'Cargá tu <b>logo</b> en PNG y la <b>imagen principal</b>.', acts: [M('[data-b=logo]'), C, F(function (S) { S.w.logo = true; }), M('[data-b=hero]'), C, F(function (S) { S.w.hero = true; })] },
-        { say: 'Elegí el <b>color del buscador</b> y oscurecé el fondo con la barra.', acts: [M('[data-b=sw1]'), C, F(function (S) { S.w.col = 1; }), M('[data-b=dark]'), C, F(function (S) { S.w.dark = 1; })] }
+        { say: 'En <b>Identidad visual</b> elegí el <b>template</b> del header.', acts: [M('[data-b=tpl0]'), C, F(function (S) { S.z.tpl = 0; })] },
+        { say: 'Cargá el <b>logo</b> y la <b>imagen de fondo</b>.', acts: [M('[data-b=logo]'), C, F(function (S) { S.z.logo = true; }), M('[data-b=hero]'), C, F(function (S) { S.z.hero = true; })] },
+        { say: 'Elegí el <b>color principal</b> y oscurecé la imagen.', acts: [M('[data-b=sw1]'), C, F(function (S) { S.z.col = 1; }), M('[data-b=dark]'), C, F(function (S) { S.z.dark = 1; })] }
       ] },
       { id: 'textos', title: 'Textos', steps: [
-        { say: 'Escribí el <b>título</b> y la descripción sobre la imagen.', acts: [F(function (S) { S.sec = 1; }), M('[data-t="w.title"]'), C, T('w.title', 'Viajá distinto'), M('[data-t="w.desc"]'), C, T('w.desc', 'Armamos tu viaje a medida')] },
-        { say: 'Elegí <b>dónde va el texto</b>: izquierda, centro o derecha.', acts: [M('[data-b=pos0]'), C, F(function (S) { S.w.pos = 0; })] },
-        { say: 'Sumá una <b>frase</b> al buscador y tildá los íconos que quieras.', acts: [M('[data-t="w.phrase"]'), C, T('w.phrase', '¿Dónde te llevamos?'), M('[data-b=ic0]'), C, F(function (S) { S.w.ic[0] = true; }), M('[data-b=ic2]'), C, F(function (S) { S.w.ic[2] = true; })] },
-        { say: 'Elegí qué <b>buscador sale primero</b>.', acts: [M('[data-b=first1]'), C, F(function (S) { S.w.first = 1; })] }
+        { say: 'Abrí <b>Texto sobre la imagen</b> y escribí el título y la descripción.', acts: [M('[data-b=ac-tx]'), C, F(function (S) { S.ac = 'tx'; }), M('[data-t="z.title"]'), C, T('z.title', 'Viajes y Paquetes Turísticos'), M('[data-t="z.sub"]'), C, T('z.sub', 'Vacaciones a tu medida, con financiación')] },
+        { say: 'Elegí la <b>alineación</b> del texto.', acts: [M('[data-b=pos0]'), C, F(function (S) { S.z.pos = 0; })] },
+        { say: 'En <b>Buscadores</b> cambiá el orden con las flechas: Vuelos primero.', acts: [M('[data-b=ac-bu]'), C, F(function (S) { S.ac = 'bu'; }), M('[data-b=up1]'), C, F(function (S) { S.z.ord = ['Vuelos', 'Paquetes'].concat(S.z.ord.slice(2)); })] }
       ] },
       { id: 'contacto', title: 'Contacto', steps: [
-        { say: 'Activá <b>teléfono y mail</b> y cargá tus datos.', acts: [F(function (S) { S.sec = 2; }), M('[data-b=ctp]'), C, F(function (S) { S.w.ctP = true; }), M('[data-t="w.phone"]'), C, T('w.phone', '011 4555-1234'), M('[data-b=ctm]'), C, F(function (S) { S.w.ctM = true; }), M('[data-t="w.mail"]'), C, T('w.mail', 'hola@miagencia.com')] },
-        { say: 'Pegá la <b>URL de tus redes</b>: aparecen con su ícono.', acts: [M('[data-t="w.social"]'), C, T('w.social', 'instagram.com/miagencia')] }
+        { say: 'En <b>Datos de contacto</b> activá teléfono y correo y completalos.', acts: [M('[data-b=ac-co]'), C, F(function (S) { S.ac = 'co'; }), M('[data-b=ctp]'), C, F(function (S) { S.z.ctP = true; }), M('[data-t="z.phone"]'), C, T('z.phone', '011 4555-1234'), M('[data-b=ctm]'), C, F(function (S) { S.z.ctM = true; }), M('[data-t="z.mail"]'), C, T('z.mail', 'hola@prativiajes.com')] },
+        { say: 'En <b>Redes sociales</b> pegá tu URL o usuario.', acts: [M('[data-b=ac-so]'), C, F(function (S) { S.ac = 'so'; }), M('[data-t="z.ig"]'), C, T('z.ig', '@prativiajes')] }
       ] },
       { id: 'footer', title: 'Footer y publicar', steps: [
-        { say: 'Elegí el <b>diseño del footer</b>.', acts: [F(function (S) { S.sec = 3; }), M('[data-b=fd0]'), C, F(function (S) { S.w.fdes = 0; })] },
-        { say: 'Contá <b>quiénes son</b>, sumá dirección, enlaces y logos.', acts: [M('[data-t="w.about"]'), C, T('w.about', 'Agencia familiar desde 2009'), M('[data-t="w.addr"]'), C, T('w.addr', 'Lun a Vie 10 a 18 h'), M('[data-b=lk0]'), C, F(function (S) { S.w.lk[0] = true; }), M('[data-b=lk2]'), C, F(function (S) { S.w.lk[2] = true; }), M('[data-b=flogo]'), C, F(function (S) { S.w.flogo = true; })] },
-        { say: 'Revisá la vista previa y tocá <b>Publicar</b>.', acts: [M('[data-b=publish]'), C, F(function (S) { S.published = true; S.toast = '¡Tu web ya está activa!'; })] }
+        { say: 'Elegí el <b>template del footer</b>.', acts: [M('[data-b=ac-fi]'), C, F(function (S) { S.ac = 'fi'; }), M('[data-b=fd1]'), C, F(function (S) { S.z.fd = 1; })] },
+        { say: 'Escribí <b>Sobre nosotros</b>: es el texto de la ventana emergente.', acts: [M('[data-b=ac-ab]'), C, F(function (S) { S.ac = 'ab'; }), M('[data-t="z.about"]'), C, T('z.about', 'Agencia familiar desde 2009')] },
+        { say: 'Revisá la vista previa y tocá <b>Publicar</b>.', acts: [F(function (S) { S.ac = ''; }), M('[data-b=publish]'), C, F(function (S) { S.published = true; S.toast = '¡Cambios publicados!'; })] }
       ] }
     ]
   };
 
-  /* =============== CONTENIDOS =============== */
-  var TYPES = ['Cifras de impacto', 'Historia con acciones', 'Zig-zag imagen y texto', 'Banner de impacto', 'Equipo', 'Testimonios', 'Grilla de servicios', 'Preguntas frecuentes', 'Galería', 'Valores con íconos', 'Llamado destacado', 'Portada editorial', 'Destino destacado', 'Mapa de destinos'];
-  function cinit() { return { screen: 'dash', open: '', toast: '', k: { name: '', desc: '', acc: 0, anim: true, vis: false, type: -1, pre: false, mob: false, ex: false } }; }
+  /* =============== CONTENIDO =============== */
+  var TYPES = [['Cifras de impacto', 'Texto, botón y 4 contadores animados'], ['Historia con acciones', 'Texto y 4 tarjetas con ícono'], ['Zig-zag imagen y texto', '2 filas alternadas de imagen y texto'], ['Banner de impacto', 'Foto de fondo, título y 4 tarjetas'], ['Equipo', 'De 2 a 6 integrantes con foto y cargo'], ['Testimonios', 'Carrusel de 2 a 5 opiniones'], ['Grilla de servicios', '4 fotos grandes con etiqueta de color'], ['Preguntas frecuentes', 'Acordeón de 2 a 8 preguntas'], ['Galería', '4 fotos escalonadas sobre fondo de dos tonos'], ['Valores con íconos', 'De 2 a 6 valores con ícono y texto'], ['Llamado destacado', 'Título, imagen, texto y botón'], ['Portada editorial', 'Palabra gigante calada sobre foto y texto'], ['Destino destacado', 'Foto completa, precio «desde» y qué incluye'], ['Mapa de destinos', 'Mapa con 2 a 8 pines y tarjetas']];
+  function kfresh() { return { name: '', desc: '', acc: 0, anim: true, vis: true, type: -1, pre: false, mob: false, ex: false }; }
+  function cinit() { return { screen: 'dash', open: '', toast: '', items: [], k: kfresh() }; }
   function cprev(S) {
-    var k = S.k, a = COL[k.acc], t = k.type, ex = k.ex;
-    if (t < 0) return '<div class="cp empty">Elegí un tipo de contenido para ver cómo queda.</div>';
+    var k = S.k, a = ACC[k.acc], t = k.type, ex = k.ex;
+    if (t < 0) return '<div class="cp empty">Elegí una plantilla para ver cómo queda.</div>';
     var body;
-    if (!ex && !k.pre) body = '<div class="cp-ph"><i></i><i></i><i></i></div><small>Tocá “Usar contenido de ejemplo” para rellenar.</small>';
+    if (!ex) body = '<div class="cp-ph"><h5>Escribe el título aquí</h5><i></i><i></i><i></i></div><small>Tocá “Usar contenido de ejemplo” para rellenar.</small>';
     else if (t === 0) body = '<div class="cp-stats">' + [['15+', 'años'], ['4.200', 'viajeros'], ['38', 'destinos']].map(function (x) { return '<div><b style="color:' + a + '">' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>';
     else if (t === 7) body = '<div class="cp-faq">' + ['¿Cómo reservo?', '¿Qué formas de pago hay?', '¿Puedo cambiar mi viaje?'].map(function (q, i) { return '<div class="' + (i === 0 ? 'open' : '') + '"><b>' + q + '</b>' + (i === 0 ? '<p>Escribinos y armamos tu propuesta en el día.</p>' : '') + '</div>'; }).join('') + '</div>';
     else if (t === 5) body = '<div class="cp-q"><p>“Nos armaron el viaje soñado, sin una sola preocupación.”</p><b style="color:' + a + '">Laura y Martín</b><span class="dots"><i class="on"></i><i></i><i></i></span></div>';
     else if (t === 4) body = '<div class="cp-team">' + [['Sofía', 'Directora'], ['Mateo', 'Asesor'], ['Lucía', 'Ventas']].map(function (x) { return '<div><i style="background:' + a + '"></i><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>';
     else if (t === 12) body = '<div class="cp-dest"><div class="cp-img"></div><div><b>Bariloche</b><span>7 noches · USD 1.290</span><em style="background:' + a + '">Ver viaje</em></div></div>';
-    else body = '<div class="cp-gen"><div class="cp-img"></div><div><b>' + TYPES[t] + '</b><span>Contenido de ejemplo</span><em style="background:' + a + '">Ver más</em></div></div>';
-    return '<div class="cp' + (k.mob ? ' mob' : '') + (k.anim ? ' anim' : '') + '"><div class="cp-bar">' + (k.mob ? 'Móvil' : 'Escritorio') + '</div>' + body + '</div>';
+    else body = '<div class="cp-gen"><div class="cp-img"></div><div><b>' + TYPES[t][0] + '</b><span>Contenido de ejemplo</span><em style="background:' + a + '">Ver más</em></div></div>';
+    return '<div class="cp' + (k.mob ? ' mob' : '') + (k.anim ? ' anim' : '') + '">' + body + '</div>';
   }
   var CON = {
-    hn: 720,
+    hn: 760, hd: 560,
     initial: cinit,
-    nav: function (S) { return mkNav(S, [{ id: 'dash', label: 'Inicio' }, { id: 'a', label: 'Acuerdos' }, { id: 'sitio', label: 'Sitio web', subs: [{ id: 'p', label: 'Personalizar', on: [] }, { id: 'list', label: 'Contenidos', on: ['list', 'edit'] }] }, { id: 'b', label: 'Marketing' }, { id: 'c', label: 'Consultas' }]); },
+    nav: rnav,
     live: live(cprev),
     screens: {
-      dash: function () { return '<h2>Inicio</h2><p class="hint">Abrí <b>Sitio web › Contenidos</b> para crear secciones para tu web.</p><div class="cards2"><div class="newsc"><div class="nimg a"></div><b>14 tipos de contenido</b><small>Novedades</small></div><div class="newsc"><div class="nimg b"></div><b>Previsualizá en móvil</b><small>Novedades</small></div></div>'; },
-      list: function () { return '<h2>Contenidos</h2><button class="btn" data-b="newc">+ Nuevo contenido</button><table class="tb"><thead><tr><th>Nombre</th><th>Tipo</th><th>Visible</th></tr></thead><tbody><tr><td colspan="3" style="color:#7a86a3;padding:16px">Todavía no tenés contenidos. Creá el primero.</td></tr></tbody></table>'; },
+      dash: function () { return dash('Abrí <b>Contenido</b> en el menú para crear secciones para tu web.', 'Nuevo editor de contenidos', 'Previsualizá en móvil'); },
+      list: function (S) {
+        var rows = S.items.length ? S.items.map(function (it, i) { return '<tr class="' + (S.toast ? 'new' : '') + '"><td>' + (101 + i) + '</td><td><b>' + esc(it.name) + '</b></td><td>' + it.tpl + '</td><td>' + (it.vis ? 'SI' : 'NO') + '</td></tr>'; }).join('') : '';
+        return '<div class="ttl"><h2>Contenido</h2><span class="btn" data-b="newc">+ Crear contenido</span></div><div class="pills"><span class="pl on">Contenido</span><span class="pl">Origen</span></div>' +
+          '<div class="bar"><span class="f w3"><span>Nombre</span><input readonly tabindex="-1" placeholder="Nombre"></span><span class="f w3"><span>Template</span><input readonly tabindex="-1" placeholder="Template - Todos"></span><span class="f w2"><span>Activo</span><input readonly tabindex="-1" placeholder="Activo - Todos"></span></div>' +
+          '<div class="tbw"><table class="tb"><thead><tr><th>ID</th><th>Nombre</th><th>Template</th><th>Activo</th></tr></thead><tbody>' + (rows || '<tr><td colspan="4" class="emp">No se encontraron contenidos con esos filtros.</td></tr>') + '</tbody></table></div>';
+      },
       edit: function (S) {
-        var k = S.k, tp = TYPES.map(function (n, i) { return '<span class="oc sm' + (k.type === i ? ' on' : '') + '" data-b="ty' + i + '">' + n + '</span>'; }).join('');
-        return '<h2>' + (k.name ? esc(k.name) : 'Nuevo contenido') + '</h2><div class="pills"><span class="pl' + (!k.pre ? ' on' : '') + '" data-b="ed">Editor</span><span class="pl' + (k.pre ? ' on' : '') + '" data-b="pre">Vista previa</span><span class="pl' + (!k.mob ? ' on' : '') + '" data-b="desk">Escritorio</span><span class="pl' + (k.mob ? ' on' : '') + '" data-b="mob">Móvil</span></div>' +
-          '<div class="two"><div class="fl">' + inp(S, 'k.name', 'k.name', 'Nombre (uso interno)', 'full') + inp(S, 'k.desc', 'k.desc', 'Descripción (uso interno)', 'full') +
-          '<div class="lbl">Color de acento</div>' + sw(k.acc, 'ac') + tg(k.anim, 'Animaciones', 'anim') + tg(k.vis, 'Visible en mi web', 'vis') +
-          '<div class="lbl">Tipo de contenido</div><div class="ocs wrap">' + tp + '</div><button class="btn" data-b="exm">Usar contenido de ejemplo</button></div><div class="pv-host">' + cprev(S) + '</div></div>';
+        var k = S.k, cards = TYPES.map(function (t, i) { return '<div class="tcard' + (k.type === i ? ' on' : '') + '" data-b="ty' + i + '"><div class="twire"><i></i><i></i></div><b>' + t[0] + '</b><small>' + t[1] + '</small></div>'; }).join('');
+        return '<div class="crumb">‹ Contenido</div><div class="ttl"><h2>Nuevo contenido</h2></div>' +
+          '<section class="card"><div class="cfg">' + inp(S, 'k.name', 'k.name', 'Nombre del contenido *', 'full') + '<div><span class="lb">Color de acento</span>' + acs(k.acc, 'ac') + '</div>' + tg(k.anim, k.anim ? 'Animaciones: Activadas' : 'Animaciones: Desactivadas', 'anim') + tg(k.vis, k.vis ? 'Activo: Sí' : 'Activo: No', 'vis') + '</div>' + inp(S, 'k.desc', 'k.desc', 'Descripción', 'full') + '</section>' +
+          '<h3 class="cth">Previsualización y edición de contenido</h3><div class="tgrid">' + cards + '</div>' +
+          '<div class="ctool">' + seg('Editar', 'Vista previa', k.pre, 'md') + seg('Escritorio', 'Móvil', k.mob, 'vw') + '<span class="btn out">Previsualizar</span><span class="btn lk" data-b="exm">Usar contenido de ejemplo</span></div>' +
+          '<p class="ht">Hacé clic sobre cualquier texto para editarlo. Usá los chips ✎ para botones, links, contadores e íconos, y arrastrá imágenes sobre las zonas punteadas.</p><div class="pv-host">' + cprev(S) + '</div>' +
+          '<div class="foot"><span class="btn" data-b="create">Crear</span><span class="btn out">Cancelar</span></div>';
       }
     },
     chapters: [
       { id: 'editor', title: 'El editor', steps: [
-        { say: 'Entrá a <b>Sitio web › Contenidos</b> y tocá Nuevo contenido.', acts: [M('[data-n=sitio]'), C, F(function (S) { S.open = 'sitio'; }), M('[data-n=list]'), C, F(function (S) { S.screen = 'list'; }), M('[data-b=newc]'), C, F(function (S) { S.screen = 'edit'; })] },
-        { say: 'Poné un <b>nombre y una descripción</b>: son solo de uso interno.', acts: [M('[data-t="k.name"]'), C, T('k.name', 'Nuestra experiencia'), M('[data-t="k.desc"]'), C, T('k.desc', 'Números de la agencia')] },
-        { say: 'Elegí el <b>color de acento</b> y activá la visibilidad en tu web.', acts: [M('[data-b=ac2]'), C, F(function (S) { S.k.acc = 2; }), M('[data-b=vis]'), C, F(function (S) { S.k.vis = true; })] },
-        { say: 'Elegí el <b>tipo de contenido</b> que más te guste.', acts: [M('[data-b=ty0]'), C, F(function (S) { S.k.type = 0; })] },
+        { say: 'En el menú tocá <b>Contenido</b> y después <b>+ Crear contenido</b>.', acts: [M('[data-n=cont]'), C, F(function (S) { S.screen = 'list'; }), M('[data-b=newc]'), C, F(function (S) { S.screen = 'edit'; })] },
+        { say: 'Poné un <b>nombre</b> y una descripción: son de uso interno.', acts: [M('[data-t="k.name"]'), C, T('k.name', 'Nuestra experiencia'), M('[data-t="k.desc"]'), C, T('k.desc', 'Números de la agencia')] },
+        { say: 'Elegí el <b>color de acento</b>. Animaciones y Activo ya vienen prendidos.', acts: [M('[data-b=ac1]'), C, F(function (S) { S.k.acc = 1; })] },
+        { say: 'Elegí la <b>plantilla</b> que más te guste.', acts: [M('[data-b=ty0]'), C, F(function (S) { S.k.type = 0; })] },
         { say: 'Con <b>Usar contenido de ejemplo</b> se rellena solo.', acts: [M('[data-b=exm]'), C, F(function (S) { S.k.ex = true; })] },
-        { say: 'Cambiá a <b>Vista previa</b> y mirá cómo queda en el celular.', acts: [M('[data-b=pre]'), C, F(function (S) { S.k.pre = true; }), M('[data-b=mob]'), C, F(function (S) { S.k.mob = true; })] }
+        { say: 'Cambiá a <b>Vista previa</b> y mirá cómo queda en <b>Móvil</b>.', acts: [M('[data-b=md1]'), C, F(function (S) { S.k.pre = true; }), M('[data-b=vw1]'), C, F(function (S) { S.k.mob = true; })] },
+        { say: 'Tocá <b>Crear</b>: el contenido queda en tu listado.', acts: [M('[data-b=create]'), C, F(function (S) { S.items.push({ name: S.k.name, tpl: TYPES[S.k.type][0], vis: S.k.vis }); S.screen = 'list'; S.toast = 'Contenido creado'; })] }
       ] },
-      { id: 'tipos', title: 'Los 14 tipos', steps: [
-        { say: '<b>Preguntas frecuentes</b>: las respuestas se despliegan al tocar.', acts: [F(function (S) { S.k.pre = false; S.k.mob = false; S.k.ex = true; }), M('[data-b=ty7]'), C, F(function (S) { S.k.type = 7; })] },
-        { say: '<b>Testimonios</b>: un carrusel con lo que dicen tus viajeros.', acts: [M('[data-b=ty5]'), C, F(function (S) { S.k.type = 5; })] },
-        { say: '<b>Equipo</b>: fotos y cargos de quienes te atienden.', acts: [M('[data-b=ty4]'), C, F(function (S) { S.k.type = 4; })] },
-        { say: '<b>Destino destacado</b>: duración, precio y un botón.', acts: [M('[data-b=ty12]'), C, F(function (S) { S.k.type = 12; })] }
+      { id: 'tipos', title: 'Las 14 plantillas', steps: [
+        { say: '<b>Preguntas frecuentes</b>: un acordeón de 2 a 8 preguntas.', acts: [F(function (S) { S.toast = ''; S.screen = 'edit'; S.k = kfresh(); S.k.ex = true; }), M('[data-b=ty7]'), C, F(function (S) { S.k.type = 7; })] },
+        { say: '<b>Testimonios</b>: un carrusel de 2 a 5 opiniones.', acts: [M('[data-b=ty5]'), C, F(function (S) { S.k.type = 5; })] },
+        { say: '<b>Equipo</b>: de 2 a 6 integrantes con foto y cargo.', acts: [M('[data-b=ty4]'), C, F(function (S) { S.k.type = 4; })] },
+        { say: '<b>Destino destacado</b>: foto, precio “desde” y qué incluye.', acts: [M('[data-b=ty12]'), C, F(function (S) { S.k.type = 12; })] }
       ] }
     ]
   };
