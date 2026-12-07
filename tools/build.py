@@ -287,7 +287,7 @@ def execs_html():
         cards += ('<article class="ex-card"><div class="ex-pic">%s</div><h3>%s</h3>%s'
                   '<a class="ex-btn ex-ml" href="mailto:%s">%s<span>Enviar un mail<small>%s</small></span></a></article>') % (
                   pic, nm, wa, x["mail"], MAIL_SVG, x["mail"])
-    return ('<section class="execs reveal" id="ejecutivos"><h2 class="sec-title">Tu ejecutivo de cuenta</h2>'
+    return ('<section class="execs reveal" id="ejecutivos"><h2 class="sec-title">Equipo Comercial</h2>'
             '<p class="sec-sub">Escribile directo por WhatsApp o por mail.</p><div class="ex-grid">%s</div></section>' % cards)
 
 
