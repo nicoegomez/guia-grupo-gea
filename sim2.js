@@ -170,98 +170,278 @@
     ]
   };
 
-  /* =============== GEA CONNECT =============== */
-  var STAGES = ['Nuevo', 'En proceso', 'Cotizado', 'Ganado', 'Perdido'];
-  function ninit() {
-    return { screen: 'dash', open: '', toast: '', dd: '', tab: 0, opps: [{ t: 'Familia Pérez · Cancún', c: 'Julián Pérez', a: 'Lucía', st: 0 }],
-      o: { q: '', typ: -1, title: '', adv: '' }, cur: 0, t: { title: '', due: '' }, tasks: [], cl: { n: '', a: '', p: '' }, clients: [], vch: false, itSaved: false, ides: -1, icol: 0, pub: false,
-      g: { name: '', pick: [false, false, false] }, groups: [{ n: 'Clientes VIP', c: 12 }] };
+  /* =============== GEA CONNECT (gea.grupogea.la) · pantallas copiadas del sistema real, datos ficticios =============== */
+  var CP = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
+  var CIC = {
+    opps: CP('<path d="M4 8h16l-1 12H5zM8 8V6a4 4 0 018 0v2"/>'),
+    tasks: CP('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>'),
+    conv: CP('<path d="M4 4h16v12H9l-5 4z"/>'),
+    clients: CP('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3-7 8-7s8 3 8 7"/>'),
+    itins: CP('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'),
+    groups: CP('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 2.500-5 6-5s6 2 6 5M15 15c3 0 6 1.500 6 4"/>'),
+    camps: CP('<path d="M4 20l1.500-4A8 8 0 1112 20z"/><path d="M9 9c0 3 3 6 6 6l1-2-2-1-1 1c-1-.5-2-1.500-2.500-2.500l1-1-1-2z"/>'),
+    cfg: X.NAVICO.gear
+  };
+  var CNAV = [['opps', 'Oportunidades'], ['tasks', 'Mis tareas'], ['conv', 'Conversaciones'], ['clients', 'Clientes'], ['itins', 'Itinerarios'], ['groups', 'Grupos'], ['camps', 'Campañas'], ['cfg', 'Configuración']];
+  var CGRP = { opps: ['opps', 'newopp', 'opp'], camps: ['camps', 'newcamp'] };
+  var CST = ['Nuevo', 'Gestión IA', 'En proceso', 'Cotizado', 'Ganado'];
+  var CLIENTS0 = [
+    { id: 2004, n: 'Lucía Ferrer', p: '+54 9 11 5550-0188', e: 'lucia.ferrer@ejemplo.com', c: 1 },
+    { id: 2003, n: 'Nora Acosta', p: '+54 9 11 5550-0123', e: '', c: 1 },
+    { id: 2002, n: 'Tomás Rey', p: '+54 9 11 5550-0155', e: '', c: 2 },
+    { id: 2001, n: 'Sin identificar', p: '+54 9 11 5550-0142', e: '', c: 1 }
+  ];
+  var CHATS = [
+    { n: 'Lucía Ferrer', ph: '+54 9 11 5550-0188', last: 'Somos 2 adultos, en enero.', opp: 1041,
+      m: [['c', 'Hola, quiero viajar a Cancún en enero.'], ['a', '¡Hola! Soy Lola, la asistente virtual de la agencia. ¿Cuántas personas viajan?'], ['c', 'Somos 2 adultos, en enero.']] },
+    { n: 'Sin identificar', ph: '+54 9 11 5550-0142', last: 'Hola, ¿tienen paquetes al Caribe?', opp: 1042,
+      m: [['c', 'Hola, ¿tienen paquetes al Caribe?'], ['a', '¡Hola! Soy Lola. ¿Me decís tu nombre así te ayudo mejor?']] },
+    { n: 'Nora Acosta', ph: '+54 9 11 5550-0123', last: 'Gracias, espero la cotización.', opp: 1039,
+      m: [['c', 'Gracias, espero la cotización.']] }
+  ];
+  function cidx(S, id) { for (var i = 0; i < S.opps.length; i++) if (S.opps[i].id === id) return i; return 0; }
+  function cinit() {
+    return { cx: false, screen: 'dash', open: '', toast: '', dd: '', md: '', tab: 0, cur: 0, hl: -1, stg: -1, cvSel: 1, ctab: 0,
+      opps: [
+        { id: 1042, t: 'Consulta 2026-12-07', c: 'Sin identificar', ph: '+54 9 11 5550-0142', st: 1, org: 'WhatsApp orgánico', adv: '', val: '' },
+        { id: 1041, t: 'Cancún ene-2027, 2 adultos', c: 'Lucía Ferrer', ph: '+54 9 11 5550-0188', st: 2, org: 'WhatsApp orgánico', adv: 'Marcos Ibáñez', val: 'USD 3.400' },
+        { id: 1039, t: 'Bariloche invierno', c: 'Nora Acosta', ph: '+54 9 11 5550-0123', st: 3, org: 'Telefónico', adv: 'Marcos Ibáñez', val: 'USD 2.100' }
+      ],
+      o: { q: '', pc: false, typ: -1, title: '', dest: '', pax: '', val: '', org: -1, adv: '' },
+      note: { txt: '' }, notes: [],
+      clients: CLIENTS0.slice(), cl: { n: '', a: '', p: '', e: '' },
+      itins: [
+        { n: 'Familia Acosta x2 Salta', c: 'Nora Acosta', a: '11/10/2026', b: '16/10/2026', p: 2, s: 'Finalizado' },
+        { n: 'Tomás Rey x1 Mendoza', c: 'Tomás Rey', a: '03/09/2026', b: '08/09/2026', p: 1, s: 'Finalizado' }
+      ],
+      it: { name: '', cli: '', from: '', to: '', pax: '' },
+      groups: [], g: { name: '', pick: [false, false, false, false] },
+      cc: { name: '', grp: false },
+      cf: { sat: true, cl: '18:00', msg: 'En este horario no contamos con personal para la atención, pero en breve te estaremos respondiendo.' },
+      ia: { on: true, pack: true, fl: false, name: '' } };
   }
-  var CMENU = function (S) { return mkNav(S, [{ id: 'dash', label: 'Inicio' }, { id: 'a', label: 'Acuerdos' }, { id: 'b', label: 'Marketing' }, { id: 'gc', label: 'GEA Connect', subs: [
-    { id: 'opps', label: 'Oportunidades', on: ['opps', 'newopp', 'opp'] }, { id: 'tasks', label: 'Mis tareas', on: ['tasks'] }, { id: 'clients', label: 'Clientes', on: ['clients'] },
-    { id: 'itins', label: 'Itinerarios', on: ['itins', 'itfile', 'itdes'] }, { id: 'groups', label: 'Grupos', on: ['groups'] }, { id: 'cfg', label: 'Configuración', on: ['cfg'] }] }]); };
-  function stb(i) { return '<span class="stg s' + i + '">' + STAGES[i] + '</span>'; }
+  function cnav(S) {
+    var h = '<div class="sim-nav">';
+    CNAV.forEach(function (m) {
+      var on = (CGRP[m[0]] || [m[0]]).indexOf(S.screen) > -1;
+      h += '<div class="n-it' + (on ? ' on' : '') + '" data-n="' + m[0] + '"><span class="n-ico">' + CIC[m[0]] + '</span><span class="n-l">' + m[1] + '</span></div>';
+    });
+    return h + '</div>';
+  }
+  function cnavAll(S) {
+    if (S.cx) return cnav(S);
+    return rnav(S).replace(/<\/div>$/, '<div class="n-gc" data-n="gc"><span class="gcl">GEA CONNECT</span><span class="n-ar">›</span></div></div>');
+  }
+  function cpill(i) { return '<span class="cpl p' + i + '">' + CST[i] + '</span>'; }
+  function ktile(k, l, v, s) { return '<div class="kt" data-k="' + k + '"><span>' + l + '</span><b>' + v + '</b><small>' + s + '</small></div>'; }
+  function ctt(t, btn) { return '<div class="ttl"><h2>' + t + '</h2>' + (btn || '') + '</div>'; }
+  function fk(ph, extra) { return '<div class="fk ' + (extra || '') + '">' + ph + '</div>'; }
+  function cstep(n, t) { return '<h3><i class="snm">' + n + '</i>' + t + '</h3>'; }
+  function cmodal(t, body) { return '<div class="mdl"><div class="mbx"><b class="mt">' + t + '</b><i class="mx">×</i>' + body + '</div></div>'; }
+  function csel(S, key, text, opts, p) {
+    return '<div class="sel" data-b="' + key + '"><span class="' + (text ? 'v' : '') + '">' + (esc(text) || 'Seleccionar…') + '</span><i>⌄</i></div>' +
+      (S.dd === key ? '<div class="dd">' + opts.map(function (o, i) { return '<div class="opt" data-b="' + p + i + '">' + o + '</div>'; }).join('') + '</div>' : '');
+  }
+  function cmodals(S) {
+    var o = S.md;
+    if (o === 'stage') {
+      var list = [['En proceso', 'Se está trabajando la oportunidad junto al cliente.'], ['Perdido', 'El cliente no va a comprar. Pide un motivo obligatorio.'], ['Descartado', 'No era una oportunidad real (spam, prueba, duplicado). Sale de las métricas.']];
+      return cmodal('Cambiar la etapa de #' + S.opps[S.cur].id, '<p class="ht">Etapa actual: ' + CST[S.opps[S.cur].st] + '. Solo se listan las transiciones permitidas (no se puede volver a Nuevo ni a Gestión IA).</p>' +
+        list.map(function (l, i) { return '<div class="rad' + (S.stg === i ? ' on' : '') + '" data-b="stg' + i + '"><i></i><div><b>' + l[0] + '</b><small>' + l[1] + '</small></div></div>'; }).join('') +
+        '<div class="rowb"><span class="btn' + (S.stg === 0 ? '' : ' dis') + '" data-b="stgsave">Guardar cambio</span><span class="btn out">Cancelar</span></div>');
+    }
+    if (o === 'newcl') {
+      return cmodal('Nuevo cliente', inp(S, 'cl.n', 'cl.n', 'Nombre *', 'full') + inp(S, 'cl.a', 'cl.a', 'Apellido *', 'full') + inp(S, 'cl.p', 'cl.p', 'Número de teléfono *', 'full') + inp(S, 'cl.e', 'cl.e', 'Email', 'full') +
+        '<div class="rowb r"><span class="btn out" data-b="createcl">Crear</span></div>');
+    }
+    if (o === 'newit') {
+      return cmodal('Nuevo itinerario', inp(S, 'it.name', 'it.name', 'Nombre *', 'full') + '<span class="lb">Cliente *</span>' + csel(S, 'itc', S.it.cli, ['Lucía Ferrer', 'Nora Acosta', 'Tomás Rey'], 'itcl') +
+        '<div class="g2">' + inp(S, 'it.from', 'it.from', 'Inicio *') + inp(S, 'it.to', 'it.to', 'Fin *') + '</div>' + inp(S, 'it.pax', 'it.pax', 'Pasajeros *', 'full') +
+        '<span class="lb">Estado</span><div class="sel dis" data-b="itstate"><span>Pendiente</span><i>⌄</i></div><small class="ht">El estado se actualiza automáticamente a medida que avanza el itinerario y no se puede modificar manualmente.</small>' +
+        '<div class="rowb r"><span class="btn out" data-b="createit">Crear</span></div>');
+    }
+    if (o === 'newgr') {
+      var rows = S.clients.slice(0, 4).map(function (c, i) {
+        return '<tr data-b="gp' + i + '"><td><span class="cb' + (S.g.pick[i] ? ' on' : '') + '">' + (S.g.pick[i] ? '✓' : '') + '</span></td><td>' + c.id + '</td><td>' + esc(c.n) + '</td><td>' + c.p + '</td></tr>';
+      }).join('');
+      var n = S.g.pick.filter(Boolean).length;
+      return cmodal('Seleccionar clientes', inp(S, 'g.name', 'g.name', 'Nombre del grupo * (Ej: Familia Pérez)', 'full') + '<div class="bar sm">' + fk('Buscar por nombre, teléfono o email', 'grow') + '<span class="btn out sm">Asociar</span><span class="btn out sm">Desasociar</span></div>' +
+        '<div class="tbw"><table class="tb"><thead><tr><th></th><th>ID</th><th>Cliente</th><th>Teléfono</th></tr></thead><tbody>' + rows + '</tbody></table></div><small class="ht">' + n + ' cliente' + (n === 1 ? '' : 's') + ' seleccionado' + (n === 1 ? '' : 's') + '</small>' +
+        '<div class="rowb"><span class="btn' + (n && S.g.name ? '' : ' dis') + '" data-b="gconf">Confirmar Selección</span><span class="btn out">Cancelar</span></div>');
+    }
+    return '';
+  }
+  function wm(S, page) { var m = cmodals(S); return m ? m + '<div class="dimmed">' + page + '</div>' : page; }
+
   var CONNECT = {
-    hn: 720,
-    initial: ninit,
-    nav: CMENU,
+    hn: 780, hd: 640,
+    initial: cinit,
+    nav: cnavAll,
     screens: {
-      dash: function () { return '<h2>Inicio</h2><p class="hint">Abrí <b>GEA Connect</b> al final del menú.</p><div class="cards2"><div class="newsc"><div class="nimg a"></div><b>Tu CRM de agencia</b><small>GEA Connect</small></div><div class="newsc"><div class="nimg b"></div><b>Itinerarios para tus clientes</b><small>Novedades</small></div></div>'; },
-      cfg: function () { return '<h2>Configuración</h2><div class="pills"><span class="pl on">Horarios</span><span class="pl">Campañas</span><span class="pl">IA</span></div><p class="hint">Horarios de atención, campañas e inteligencia artificial.</p>'; },
+      dash: function () { return dash('Al final del menú lateral encontrás el botón <b>GEA CONNECT</b>.', 'Activá tu sitio web en 24 hs', 'Gestioná los fees aéreos de tu web'); },
       opps: function (S) {
-        var r = S.opps.map(function (o, i) { return '<tr class="' + (i === S.opps.length - 1 && S.toast ? 'new' : '') + '" data-b="row' + i + '"><td><b>' + esc(o.t) + '</b></td><td>' + esc(o.c) + '</td><td>' + esc(o.a) + '</td><td>' + stb(o.st) + '</td></tr>'; }).join('');
-        return '<h2>Oportunidades</h2><div class="kpis"><div><b>' + S.opps.length + '</b><span>Abiertas</span></div><div><b>0</b><span>Ganadas</span></div><div><b>0</b><span>Perdidas</span></div></div><button class="btn" data-b="newopp">+ Nueva oportunidad</button>' +
-          '<table class="tb"><thead><tr><th>Título</th><th>Cliente</th><th>Asesor</th><th>Etapa</th></tr></thead><tbody>' + r + '</tbody></table>';
+        var open = S.opps.filter(function (o) { return o.st < 4; }).length, noadv = S.opps.filter(function (o) { return !o.adv; }).length;
+        var rows = S.opps.map(function (o, i) {
+          return '<tr class="' + (S.hl === i ? 'new' : '') + '"><td><b>' + esc(o.t) + '</b><small>#' + o.id + ' · Venta</small></td><td>' + esc(o.c) + '<small>' + o.ph + '</small></td><td>' + cpill(o.st) + '</td><td>' + o.org + '</td><td>' + (o.val || '—') + '</td><td class="' + (o.adv ? '' : 'na') + '">' + (esc(o.adv) || 'sin asignar') + '</td><td class="act"><i class="g" data-b="see' + i + '"></i><i class="b"></i></td></tr>';
+        }).join('');
+        return ctt('Oportunidades', '<span class="btn" data-b="newopp">+ Nueva oportunidad</span>') +
+          '<div class="kts">' + ktile('open', 'Abiertas', open, 'Oportunidades en etapas abiertas') + ktile('stale', 'Sin actividad hace + de 7 días', 0, 'Según la última actividad registrada') + ktile('won', 'Ganadas este mes', 0, 'Conversión del mes') + ktile('noadv', 'Sin asesor asignado', noadv, 'Sobre oportunidades activas') + '</div>' +
+          '<div class="bar">' + fk('Oportunidad - Todas') + fk('Cliente') + fk('Etapa - Todas') + fk('Origen - Todos') + fk('Asesor - Todos') + '</div>' +
+          '<div class="tbw"><table class="tb"><thead><tr><th>Oportunidad</th><th>Cliente</th><th>Etapa</th><th>Origen</th><th>Valor est.</th><th>Asesor</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
       },
       newopp: function (S) {
-        var o = S.o, res = o.q ? '<div class="dd inl"><div class="opt" data-b="pickc">Martina Gómez · 11 5555-1234</div></div>' : '';
-        return '<h2>Nueva oportunidad</h2><div class="fl">' + inp(S, 'o.q', 'o.q', 'Buscar cliente (nombre, teléfono o email)', 'full') + (S.dd === 'c' ? res : '') + (o.pc ? '<div class="chosen">✓ Martina Gómez</div>' : '') +
-          '<div class="lbl">Tipo</div>' + oc(['Venta', 'Soporte'], o.typ, 'typ') + inp(S, 'o.title', 'o.title', 'Título', 'full') +
-          '<div class="lbl">Asesor asignado</div><div class="sel" data-b="adv"><span>' + (esc(o.adv) || 'Elegí un asesor') + '</span><i>⌄</i></div>' + (S.dd === 'a' ? '<div class="dd"><div class="opt" data-b="adv0">Lucía</div><div class="opt" data-b="adv1">Mateo</div></div>' : '') +
-          '<button class="btn" data-b="createopp">Crear oportunidad</button></div>';
+        var o = S.o, ok = o.pc && o.typ > -1 && o.title && o.org > -1 && o.adv;
+        var res = S.dd === 'c' ? '<div class="dd inl"><div class="opt" data-b="pickc">Lucía Ferrer · +54 9 11 5550-0188</div></div>' : '';
+        var sm = function (k, v) { return '<div><span>' + k + '</span><b>' + (esc(v) || '—') + '</b></div>'; };
+        return '<div class="crumb">‹ Oportunidades</div>' + ctt('Nueva oportunidad') +
+          '<section class="card">' + cstep(1, 'Cliente') + '<small class="ht">Una oportunidad siempre pertenece a un cliente. Si ya existe, se reutiliza para no duplicar el historial. *</small>' + inp(S, 'o.q', 'o.q', 'Buscar por nombre, teléfono o email', 'full') + res + (o.pc ? '<div class="chosen">✓ Lucía Ferrer</div>' : '') + '</section>' +
+          '<section class="card">' + cstep(2, 'Tipo de oportunidad *') + oc(['Venta', 'Soporte'], o.typ, 'typ') + '</section>' +
+          '<section class="card">' + cstep(3, 'Datos de la oportunidad') + inp(S, 'o.title', 'o.title', 'Título * (Ej: Cancún dic-2026, 2 adultos)', 'full') + '<div class="g2">' + inp(S, 'o.dest', 'o.dest', 'Destino') + inp(S, 'o.pax', 'o.pax', 'Cantidad de pasajeros') + '</div>' +
+          '<div class="g2">' + inp(S, 'o.val', 'o.val', 'Valor estimado (USD)') + '<div><span class="lb">Producto</span><div class="sel"><span>Seleccionar…</span><i>⌄</i></div></div></div></section>' +
+          '<section class="card">' + cstep(4, 'Canal de origen *') + oc(['Manual', 'Telefónico', 'Presencial'], o.org, 'org') + '</section>' +
+          '<section class="card">' + cstep(5, 'Asesor asignado *') + '<span class="lb">Asesor responsable</span>' + csel(S, 'adv', o.adv, ['Marcos Ibáñez', 'Julia Sosa'], 'adv') + '</section>' +
+          '<section class="card sumr"><h3>Resumen</h3><div class="sg">' + sm('Cliente', o.pc ? 'Lucía Ferrer' : '') + sm('Tipo', ['Venta', 'Soporte'][o.typ]) + sm('Título', o.title) + sm('Destino', o.dest) + sm('Pasajeros', o.pax) + sm('Valor estimado', o.val ? 'USD ' + o.val : '') + sm('Canal de origen', ['Manual', 'Telefónico', 'Presencial'][o.org]) + sm('Asesor asignado', o.adv) + '</div>' +
+          '<small class="ht">La oportunidad se va a crear en la etapa Nuevo del pipeline. Podés revisar los datos y volver a cualquier campo antes de confirmar.</small><div class="rowb"><span class="btn out">Cancelar</span><span class="btn' + (ok ? '' : ' dis') + '" data-b="createopp">Crear oportunidad</span></div></section>';
       },
       opp: function (S) {
-        var o = S.opps[S.cur], opts = '';
-        if (S.dd === 'st') {
-          var list = o.st === 0 ? [1, 4] : o.st === 1 ? [2, 3, 4] : [3, 4];
-          opts = '<div class="dd inl">' + list.map(function (i) { return '<div class="opt" data-b="stg' + i + '">' + STAGES[i] + '</div>'; }).join('') + '</div>';
-        } else if (S.dd === 'sub') opts = '<div class="dd inl"><div class="opt" data-b="sub0">Previaje</div><div class="opt">En viaje</div><div class="opt">Viaje finalizado</div></div>';
-        var tabs = ['Historia', 'Tareas', 'Documentos', 'Notas'], tb = '';
-        if (S.tab === 1) tb = '<div class="fl">' + inp(S, 't.title', 't.title', 'Título de la tarea', 'full') + '<div class="lbl">Vencimiento</div>' + oc(['Hoy', 'Mañana', 'Esta semana'], S.t.dueI == null ? -1 : S.t.dueI, 'due') + '<button class="btn sm" data-b="savetask">Guardar tarea</button>' + S.tasks.map(function (t) { return '<div class="task">☐ ' + esc(t.title) + ' <small>' + t.due + '</small></div>'; }).join('') + '</div>';
-        else tb = '<p class="hint">Aquí queda el historial de la oportunidad.</p>';
-        return '<h2>' + esc(o.t) + ' ' + stb(o.st) + (o.sub ? ' <span class="stg s6">' + o.sub + '</span>' : '') + '</h2><div class="two"><div class="fl"><div class="rowb"><button class="btn sm" data-b="chst">Cambiar etapa ⌄</button></div>' + opts +
-          '<div class="pills">' + tabs.map(function (n, i) { return '<span class="pl' + (S.tab === i ? ' on' : '') + '" data-b="tab' + i + '">' + n + '</span>'; }).join('') + '</div>' + tb + '</div><div class="side-cl"><b>' + esc(o.c) + '</b><small>11 5555-1234</small><small>Viajes: 0</small></div></div>';
+        var o = S.opps[S.cur];
+        var stp = CST.map(function (n, i) { return '<span class="ps' + (i < o.st ? ' done' : i === o.st ? ' now' : '') + '">' + (i < o.st ? '✓ ' : i === o.st ? '● ' : '') + n + '</span>'; }).join('');
+        var kv = function (k, v) { return '<div><span>' + k + '</span><b>' + (esc(v) || '—') + '</b></div>'; };
+        var tabs = ['Conversaciones', 'Historia', 'Tareas', 'Documentos', 'Notas'];
+        var body = '';
+        if (S.tab === 0) body = '<div class="cvrow"><div><b>whatsapp · ' + o.ph + '</b><small>Iniciada hace 1 hora · último mensaje hace 1 hora</small><div class="xchips">' + (o.adv ? '' : '<span class="xchip r">• Pendiente de asignación</span>') + '<span class="xchip o">◔ ventana abierta</span></div></div><span class="btn out sm">Mover</span><span class="btn sm" data-b="openchat">Abrir Chat</span></div>';
+        else if (S.tab === 2) body = '<div class="tkh"><div><b class="h4">Tareas de la oportunidad</b><small>El compromiso explícito, con responsable y vencimiento.</small></div><span class="btn sm" data-b="newtask">+ Nueva Tarea</span></div><p class="ht c">Todavía no hay tareas para esta oportunidad.</p>';
+        else if (S.tab === 4) {
+          var nl = S.notes.map(function (n) { return '<div class="note new"><b>' + esc(n.t) + '</b><small>' + esc(n.b) + '</small></div>'; }).join('');
+          body = '<span class="lb">Nueva nota</span><textarea data-t="note.txt" readonly tabindex="-1" placeholder="Escribí lo que hay que recordar de esta oportunidad...">' + esc(S.note.txt) + '</textarea><small class="ht">Si escribís más de una línea, la primera se guarda como título y el resto como cuerpo de la nota.</small>' +
+            '<div class="rowb r"><span class="btn' + (S.note.txt ? '' : ' dis') + '" data-b="savenote">Guardar Nota</span></div>' + (nl || '<p class="ht c">Todavía no hay notas para esta oportunidad.</p>');
+        } else body = '<p class="ht c">—</p>';
+        var page = '<div class="crumb">‹ Oportunidades</div><div class="ttl"><h2>' + esc(o.t) + ' <i class="idc">#' + o.id + '</i> ' + cpill(o.st) + '</h2><div class="acts"><span class="btn out sm">Reasignar Asesor</span><span class="btn sm" data-b="chst">Cambiar Etapa</span></div></div>' +
+          '<div class="pst">' + stp + '</div><div class="strip">' + kv('Cliente', o.c === 'Sin identificar' ? o.ph : o.c) + kv('Tipo', 'Venta') + kv('Canal de origen', o.org) + kv('Valor estimado', o.val) + kv('Asesor', o.adv || 'sin asignar') + kv('Conversaciones', '1') + '</div>' +
+          '<div class="pills ptabs">' + tabs.map(function (n, i) { return '<span class="pl' + (S.tab === i ? ' on' : '') + '" data-b="tab' + i + '">' + n + '</span>'; }).join('') + '</div>' +
+          '<div class="two"><div class="fl">' + body + '</div><div class="side-cl"><b>Cliente</b><div class="kvs"><span>Nombre</span><b>' + esc(o.c) + '</b><span>Teléfono</span><b>' + o.ph + '</b><span>Email</span><b>—</b><span>Asesor dueño</span><b>' + (esc(o.adv) || 'sin asignar') + '</b><span>Opt-in WhatsApp</span><b>—</b><span>Oportunidades abiertas</span><b>1</b><span>Viajes cerrados</span><b>0</b></div></div></div>';
+        return wm(S, page);
       },
-      tasks: function (S) {
-        var mine = S.tasks.length ? S.tasks.map(function (t) { return '<div class="task">☐ ' + esc(t.title) + ' <small>' + t.due + '</small></div>'; }).join('') : '<p class="hint">Sin tareas por ahora.</p>';
-        return '<h2>Mis tareas</h2><div class="lbl">Vencidas</div><p class="hint">—</p><div class="lbl">Hoy</div>' + mine + '<div class="lbl">Esta semana</div><p class="hint">—</p>';
+      tasks: function () {
+        return ctt('Mis tareas') + '<div class="bar">' + fk('Marcos Ibáñez (yo)') + fk('Pendientes') + fk('Vence desde') + fk('Vence hasta') + fk('Oportunidad') + '</div>' +
+          '<div class="tbw"><table class="tb"><thead><tr><th>Tarea</th><th>Oportunidad</th><th>Cliente</th><th>Responsable</th><th>Vencimiento</th><th>Acciones</th></tr></thead><tbody><tr><td colspan="6" class="xempty">No tenés tareas pendientes.</td></tr></tbody></table></div>';
+      },
+      conv: function (S) {
+        var sel = CHATS[S.cvSel], oi = cidx(S, sel.opp), op = S.opps[oi];
+        var list = CHATS.map(function (c, i) {
+          return '<div class="cvi' + (S.cvSel === i ? ' on' : '') + '" data-b="cv' + i + '"><b>' + esc(c.n) + '</b><small>' + esc(c.last) + '</small><span class="xchip">Asignada</span><small>#' + c.opp + '</small></div>';
+        }).join('');
+        var msgs = sel.m.map(function (m) { return '<div class="bub ' + m[0] + '">' + esc(m[1]) + '</div>'; }).join('');
+        return ctt('Conversaciones', '<span class="btn">+ Nueva Conversación</span>') +
+          '<div class="kts">' + ktile('unas', 'Sin asignar', 1, 'Se derivó y nadie las tomó') + ktile('mine', 'Asignadas a mí', 1, '0 sin responder') + ktile('exp', 'Ventana por expirar', 0, 'Menos de 3 h para responder gratis') + ktile('new', 'Nuevas hoy', 3, 'Conversaciones creadas hoy') + '</div>' +
+          '<div class="bar">' + fk('Cliente o teléfono') + fk('Estado - Todos') + fk('Asesor - Todos') + fk('Ventana - Todas') + '</div>' +
+          '<div class="cvw"><div class="cvl">' + list + '</div><div class="cvr"><div class="cvh"><div><b>' + esc(sel.n) + '</b><small>' + sel.ph + ' · WhatsApp</small></div><span class="xchip o">◔ Ventana abierta</span><span class="btn out sm" data-b="mvconv">Mover a otra oportunidad</span><span class="btn out sm" data-b="closeconv">Cerrar conversación</span><span class="btn out sm" data-b="statconv">Estado</span></div>' +
+          '<div class="band">Esta conversación pertenece a la oportunidad <b>#' + op.id + '</b> — etapa <b>' + CST[op.st] + '</b> · asesor ' + (esc(op.adv) || 'sin asignar') + '. <span class="xlk" data-b="openopp">Abrir la oportunidad ›</span></div><div class="msgs">' + msgs + '</div></div></div>';
       },
       clients: function (S) {
-        var r = S.clients.concat([{ n: 'Julián', a: 'Pérez', p: '11 4444-9876' }]).map(function (c, i, a) { return '<tr class="' + (i === 0 && S.toast ? 'new' : '') + '"><td><b>' + esc(c.n) + ' ' + esc(c.a) + '</b></td><td>' + esc(c.p) + '</td></tr>'; }).join('');
-        return '<h2>Clientes</h2><div class="row">' + inp(S, 'cl.n', 'cl.n', 'Nombre', 'w2') + inp(S, 'cl.a', 'cl.a', 'Apellido', 'w2') + inp(S, 'cl.p', 'cl.p', 'Teléfono', 'w2') + '<button class="btn sm" data-b="createcl">Crear</button></div><table class="tb"><thead><tr><th>Cliente</th><th>Teléfono</th></tr></thead><tbody>' + r + '</tbody></table>';
+        var rows = S.clients.map(function (c, i) {
+          return '<tr class="' + (S.hl === i ? 'new' : '') + '"><td>' + c.id + '</td><td><b>' + esc(c.n) + '</b></td><td>' + c.p + '</td><td>' + (esc(c.e) || '') + '</td><td>' + c.c + '</td><td class="act"><i class="g"></i><i class="b"></i></td></tr>';
+        }).join('');
+        return wm(S, ctt('Clientes', '<span class="btn" data-b="newcl">+ Nuevo Cliente</span>') +
+          '<div class="bar">' + fk('Nombre y Apellido') + fk('Número de teléfono') + fk('Email') + '<i class="ib" data-b="imp">⇪</i><i class="ib">⇩</i></div>' +
+          '<div class="tbw"><table class="tb"><thead><tr><th>ID</th><th>Nombre y apellido</th><th>Número de teléfono</th><th>Email</th><th>Conversaciones</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>');
       },
-      itins: function () { return '<h2>Itinerarios</h2><button class="btn" data-b="newit">+ Nuevo itinerario</button><table class="tb"><thead><tr><th>Nombre</th><th>Cliente</th><th>Estado</th></tr></thead><tbody><tr><td colspan="3" style="color:#7a86a3;padding:16px">Todavía no hay itinerarios.</td></tr></tbody></table>'; },
-      itfile: function (S) {
-        var rows = S.vch ? '<table class="tb"><tbody><tr class="new"><td>✈ Vuelo EZE → CUN</td><td>Aerolínea</td></tr><tr class="new"><td>🏨 Hotel Riviera · 7 noches</td><td>Hotel</td></tr><tr class="new"><td>🚐 Traslado aeropuerto</td><td>Traslado</td></tr></tbody></table>' : '';
-        return '<h2>Itinerario · Pérez Cancún</h2><div class="fl"><div class="up" data-b="vch"><b>' + (S.vch ? '✓ 3 vouchers cargados' : 'Subir voucher') + '</b><small>O sumá el servicio con Crear servicio</small></div>' + rows +
-          '<div class="rowb"><button class="btn sm green" data-b="itsave">' + (S.itSaved ? '✓ Guardado' : 'Guardar') + '</button><button class="btn sm" data-b="itnext"' + (S.itSaved ? '' : ' disabled') + '>Continuar</button></div></div>';
-      },
-      itdes: function (S) {
-        if (S.pub) return '<h2>¡Itinerario publicado!</h2><div class="fl"><div class="linkb">gea.link/it/8F3K2<span>Copiar</span></div><p class="hint">Tu cliente entra con su número de documento, ve el itinerario completo y descarga cada voucher.</p></div>';
-        return '<h2>Diseñalo</h2><div class="fl"><div class="lbl">Color de marca</div>' + sw(S.icol, 'ic') + '<div class="lbl">Diseño</div>' + oc(['Timeline', 'Timeline central', 'Mapa de ruta', 'Revista'], S.ides, 'ds') + '<button class="btn green" data-b="itpub">Publicar</button></div>';
+      itins: function (S) {
+        var rows = S.itins.map(function (t, i) {
+          return '<tr class="' + (S.hl === i ? 'new' : '') + '"><td><b>' + esc(t.n) + '</b></td><td>' + esc(t.c) + '</td><td>' + t.a + '</td><td>' + t.b + '</td><td>' + t.p + '</td><td>' + t.s + '</td><td class="act"><i class="dim"></i><i class="g"></i><i class="y" data-b="pdf' + i + '"></i><i class="dim"></i></td></tr>';
+        }).join('');
+        return wm(S, ctt('Itinerarios', '<span class="btn" data-b="newit">+ Nuevo Itinerario</span>') + '<div class="bar">' + fk('Nombre') + fk('Cliente') + fk('Estado - Todos') + '</div>' +
+          '<div class="tbw"><table class="tb"><thead><tr><th>Nombre</th><th>Cliente</th><th>Inicio</th><th>Fin</th><th>Pasajeros</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>');
       },
       groups: function (S) {
-        var names = ['Julián Pérez', 'Martina Gómez', 'Carlos Ruiz'];
-        var r = S.groups.map(function (g, i) { return '<tr class="' + (i === S.groups.length - 1 && S.toast ? 'new' : '') + '"><td><b>' + esc(g.n) + '</b></td><td>' + g.c + ' clientes</td></tr>'; }).join('');
-        return '<h2>Grupos</h2><div class="fl">' + inp(S, 'g.name', 'g.name', 'Nombre del grupo', 'full') + names.map(function (n, i) { return tg(S.g.pick[i], n, 'gp' + i); }).join('') + '<button class="btn sm" data-b="gconf">Confirmar selección</button></div><table class="tb"><thead><tr><th>Grupo</th><th>Clientes</th></tr></thead><tbody>' + r + '</tbody></table>';
+        var rows = S.groups.length ? S.groups.map(function (g, i) { return '<tr class="' + (S.hl === i ? 'new' : '') + '"><td>' + (301 + i) + '</td><td><b>' + esc(g.n) + '</b></td><td>' + g.c + ' clientes</td><td class="act"><i class="g"></i><i class="b"></i></td></tr>'; }).join('') : '<tr><td colspan="4" class="xempty">No se encontraron grupos con estos filtros.</td></tr>';
+        return wm(S, ctt('Grupos', '<span class="btn" data-b="newgr">+ Nuevo Grupo</span>') + '<div class="bar">' + fk('Nombre') + '</div>' +
+          '<div class="tbw"><table class="tb"><thead><tr><th>ID</th><th>Nombre</th><th>Clientes</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>');
+      },
+      camps: function () {
+        return ctt('Campañas', '<span class="btn" data-b="newcamp">+ Nueva campaña</span>') +
+          '<div class="kts k3">' + ktile('cupo', 'Cupo disponible hoy', '0 / 2000', '0 enviados en las últimas 24 h') + ktile('cal', 'Calidad de la cuenta', '<i class="gdot"></i>GREEN', 'Nivel alto') + ktile('mes', 'Campañas del mes', 0, 'Sin campañas creadas este mes') + '</div>' +
+          '<div class="bar">' + fk('Buscar campaña') + fk('Estado - Todos') + fk('Grupo de clientes - Todos') + '</div>' +
+          '<div class="tbw"><table class="tb"><thead><tr><th>Campaña</th><th>Grupo</th><th>Estado</th><th>Destinat.</th><th>Enviados</th><th>Respond.</th><th>Costo</th><th>Envío</th></tr></thead><tbody><tr><td colspan="8" class="xempty">No se encontraron campañas</td></tr></tbody></table></div>';
+      },
+      newcamp: function (S) {
+        var stp = [['Audiencia', 'Grupo de clientes'], ['Mensaje', 'Template e imagen'], ['Contexto y envío', 'IA y programación'], ['Revisión', 'Exclusiones y costo']].map(function (s, i) { return '<div class="wz' + (i === 0 ? ' on' : '') + '"><i>' + (i + 1) + '</i><b>' + s[0] + '</b><small>' + s[1] + '</small></div>'; }).join('');
+        var grp = S.groups.length ? S.groups.map(function (g, i) { return '<div class="rad' + (S.cc.grp ? ' on' : '') + '" data-b="cg' + i + '"><i></i><div><b>' + esc(g.n) + '</b><small>' + g.c + ' clientes</small></div></div>'; }).join('') : '<p class="ht">No hay grupos disponibles. Creá uno desde Clientes › Grupos.</p>';
+        return '<div class="crumb">‹ Campañas</div><div class="ttl"><h2>Nueva campaña</h2><span class="btn out sm">Guardar borrador</span></div><div class="wzs">' + stp + '</div>' +
+          '<section class="card"><h3>Datos de la campaña</h3><small class="ht">El nombre es interno: no se envía al cliente.</small>' + inp(S, 'cc.name', 'cc.name', 'Nombre de la campaña *', 'w3') + '</section>' +
+          '<section class="card"><h3>Grupo de clientes</h3><small class="ht">Se listan los grupos ya segmentados de la agencia. La segmentación avanzada dentro del módulo está fuera del alcance del primer release.</small>' + grp + '<div class="infob">Los grupos se administran desde Clientes › Grupos. El conteo mostrado es el total del grupo.</div></section>' +
+          '<div class="rowb"><span class="btn out">Cancelar</span><span class="btn' + (S.cc.name && S.cc.grp ? '' : ' dis') + '" data-b="ccont">Continuar</span></div>';
+      },
+      cfg: function (S) {
+        var tabs = ['Días y horarios de atención', 'Campañas', 'Configuración de la IA'];
+        var t = '<div class="pills ptabs">' + tabs.map(function (n, i) { return '<span class="pl' + (S.ctab === i ? ' on' : '') + '" data-b="ct' + i + '">' + n + '</span>'; }).join('') + '</div>', b = '';
+        if (S.ctab === 0) {
+          var days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'].map(function (d) { return '<span class="dc">' + d + ' ×</span>'; }).join('') + (S.cf.sat ? '<span class="dc" data-b="daysat">Sábado ×</span>' : '');
+          b = '<span class="lb">Seleccionar días</span><div class="xchips">' + days + '</div><div class="chk"><span class="cb"></span>¿La agencia cuenta con distintos días y horarios de atención?</div>' +
+            '<div class="g2"><div><span class="lb">Horario de apertura</span><div class="sel"><span class="v">10:00</span><i>⌄</i></div></div><div><span class="lb">Horario de cierre</span>' + csel(S, 'cl', S.cf.cl, ['17:00', '18:00', '19:00'], 'clo') + '</div></div>' +
+            '<span class="lb">Zona horaria</span><div class="sel"><span class="v">Argentina</span><i>⌄</i></div><span class="lb">Mensaje de fuera de horario de atención</span><textarea data-t="cf.msg" readonly tabindex="-1">' + esc(S.cf.msg) + '</textarea>';
+        } else if (S.ctab === 1) {
+          b = '<p class="ht">Permite crear y enviar campañas de WhatsApp a grupos de clientes.</p>' + tg(true, 'Habilitar módulo de campañas', 'tgc') + '<div class="g2">' + fk('Precio por conversación de marketing (USD)') + fk('Límite de frecuencia por cliente (días)') + '</div><span class="lb">Cuenta de WhatsApp Business</span><small class="ht">Datos de solo lectura tomados del último snapshot de Meta.</small><div class="kvs"><span>Tier de mensajería</span><b>TIER_2K</b><span>Cupo diario (tier)</span><b>2.000</b><span>Calidad de la cuenta</span><b>GREEN</b></div>';
+        } else {
+          b = '<div class="iar"><div><b>GEA IA</b><small>Es un asistente inteligente que ayudará a atender las oportunidades de la agencia de forma más rápida.</small></div>' + tg(S.ia.on, '', 'tgia') + '</div>' +
+            '<div class="iar"><div><b>IA para paquetes</b><small>Permite que la IA cotice y detalle paquetes. Si está desactivada, se orientará al cliente hacia un asesor.</small></div>' + tg(S.ia.pack, '', 'tgpk') + '</div>' +
+            '<div class="iar"><div><b>IA para vuelos</b><small>Permite que la IA cotice vuelos. Si está desactivada, se orientará al cliente hacia un asesor.</small></div>' + tg(S.ia.fl, '', 'tgfl') + '</div>' +
+            inp(S, 'ia.name', 'ia.name', 'Nombre de la IA', 'full') + '<div class="g2"><div><span class="lb">Personalidad de la IA</span><div class="sel"><span class="v">Amigable</span><i>⌄</i></div></div><div><span class="lb">Región</span><div class="sel"><span class="v">Latinoamérica (neutro)</span><i>⌄</i></div></div></div>' +
+            '<span class="lb">Respuesta automática cuando la IA esté inactiva</span><div class="fk ta">Ingresá la respuesta automática que se enviará a los clientes</div>';
+        }
+        return ctt('Configuración') + t + '<div class="cfgb">' + b + '<div class="rowb r"><span class="btn" data-b="cfsave">Guardar cambios</span></div></div>';
       }
     },
     chapters: [
-      { id: 'oport', title: 'Oportunidades', steps: [
-        { say: 'Abrí <b>GEA Connect › Oportunidades</b>.', acts: [M('[data-n=gc]'), C, F(function (S) { S.open = 'gc'; }), M('[data-n=opps]'), C, F(function (S) { S.screen = 'opps'; })] },
-        { say: 'Tocá <b>Nueva oportunidad</b> y buscá al cliente.', acts: [M('[data-b=newopp]'), C, F(function (S) { S.screen = 'newopp'; }), M('[data-t="o.q"]'), C, T('o.q', 'Martina'), F(function (S) { S.dd = 'c'; }), M('[data-b=pickc]'), C, F(function (S) { S.o.pc = true; S.dd = ''; })] },
-        { say: 'Elegí el <b>tipo</b>, el título y el asesor: son obligatorios.', acts: [M('[data-b=typ0]'), C, F(function (S) { S.o.typ = 0; }), M('[data-t="o.title"]'), C, T('o.title', 'Martina Gómez · Europa'), M('[data-b=adv]'), C, F(function (S) { S.dd = 'a'; }), M('[data-b=adv0]'), C, F(function (S) { S.o.adv = 'Lucía'; S.dd = ''; })] },
-        { say: 'Tocá <b>Crear oportunidad</b>: entra en la etapa Nuevo.', acts: [M('[data-b=createopp]'), C, F(function (S) { S.opps.push({ t: S.o.title, c: 'Martina Gómez', a: S.o.adv, st: 0 }); S.screen = 'opps'; S.toast = 'Oportunidad creada'; })] },
-        { say: 'Abrí una y usá <b>Cambiar etapa</b>: solo ves las etapas posibles.', acts: [F(function (S) { S.toast = ''; }), M('[data-b=row1]'), C, F(function (S) { S.cur = 1; S.screen = 'opp'; }), M('[data-b=chst]'), C, F(function (S) { S.dd = 'st'; }), M('[data-b=stg1]'), C, F(function (S) { S.opps[1].st = 1; S.dd = ''; })] },
-        { say: 'Para <b>Ganado</b> hay que estar En proceso, y pide el sub-estado.', acts: [M('[data-b=chst]'), C, F(function (S) { S.dd = 'st'; }), M('[data-b=stg3]'), C, F(function (S) { S.opps[1].st = 3; S.dd = 'sub'; }), M('[data-b=sub0]'), C, F(function (S) { S.opps[1].sub = 'Previaje'; S.dd = ''; })] }
+      { id: 'entrar', title: 'Entrar', steps: [
+        { say: 'Al final del menú de la intranet tocá <b>GEA CONNECT</b>. Se abre en una pestaña nueva.', acts: [M('[data-n=gc]'), C, F(function (S) { S.cx = true; S.screen = 'opps'; })] },
+        { say: 'Este es el menú de GEA Connect: <b>8 secciones</b> para atender a tus clientes.', acts: [M('[data-n=conv]'), W(600), M('[data-n=clients]'), W(600), M('[data-n=camps]'), W(600), M('[data-n=cfg]')] }
       ] },
-      { id: 'tareas', title: 'Tareas', steps: [
-        { say: 'En la oportunidad, pestaña <b>Tareas</b>, escribí el título.', acts: [F(function (S) { S.tab = 1; S.toast = ''; }), M('[data-t="t.title"]'), C, T('t.title', 'Enviar cotización de Europa')] },
-        { say: 'Elegí el <b>vencimiento</b> y guardá.', acts: [M('[data-b=due1]'), C, F(function (S) { S.t.dueI = 1; S.t.due = 'Mañana'; }), M('[data-b=savetask]'), C, F(function (S) { S.tasks.push({ title: S.t.title, due: S.t.due }); S.toast = 'Tarea guardada'; })] },
-        { say: 'En <b>Mis tareas</b> aparecen agrupadas por urgencia.', acts: [F(function (S) { S.toast = ''; }), M('[data-n=tasks]'), C, F(function (S) { S.screen = 'tasks'; })] }
+      { id: 'oport', title: 'Oportunidades', steps: [
+        { say: 'En <b>Oportunidades</b> ves todo lo que se está trabajando. Las tarjetas resumen el estado.', acts: [M('[data-k=open]'), W(700), M('[data-k=noadv]')] },
+        { say: 'Tocá <b>Nueva oportunidad</b> y buscá al cliente: si ya existe, se reutiliza.', acts: [M('[data-b=newopp]'), C, F(function (S) { S.screen = 'newopp'; }), M('[data-t="o.q"]'), C, T('o.q', 'Ferrer'), F(function (S) { S.dd = 'c'; }), M('[data-b=pickc]'), C, F(function (S) { S.o.pc = true; S.dd = ''; })] },
+        { say: 'Elegí el <b>tipo</b> y completá título, destino, pasajeros y valor.', acts: [M('[data-b=typ0]'), C, F(function (S) { S.o.typ = 0; }), M('[data-t="o.title"]'), C, T('o.title', 'Cancún ene-2027, 2 adultos'), M('[data-t="o.dest"]'), C, T('o.dest', 'Cancún'), M('[data-t="o.pax"]'), C, T('o.pax', '2'), M('[data-t="o.val"]'), C, T('o.val', '3.400')] },
+        { say: 'Marcá el <b>canal de origen</b> y elegí el asesor responsable.', acts: [M('[data-b=org1]'), C, F(function (S) { S.o.org = 1; }), M('[data-b=adv]'), C, F(function (S) { S.dd = 'adv'; }), M('[data-b=adv0]'), C, F(function (S) { S.o.adv = 'Marcos Ibáñez'; S.dd = ''; })] },
+        { say: 'Revisá el <b>Resumen</b> y tocá Crear oportunidad: entra en la etapa Nuevo.', acts: [M('.sumr'), W(900), M('[data-b=createopp]'), C, F(function (S) { S.opps.unshift({ id: 1043, t: S.o.title, c: 'Lucía Ferrer', ph: '+54 9 11 5550-0188', st: 0, org: 'Telefónico', adv: S.o.adv, val: 'USD ' + S.o.val }); S.hl = 0; S.screen = 'opps'; })] },
+        { say: 'Abrí una oportunidad con el <b>ojito</b>: arriba ves en qué etapa está del pipeline.', acts: [F(function (S) { S.hl = -1; }), M('[data-b=see1]'), C, F(function (S) { S.cur = 1; S.tab = 0; S.screen = 'opp'; }), W(800), M('.pst')] },
+        { say: 'Con <b>Cambiar Etapa</b> solo ves las etapas permitidas: desde Gestión IA no se vuelve atrás.', acts: [M('[data-b=chst]'), C, F(function (S) { S.md = 'stage'; S.stg = -1; })] },
+        { say: '<b>Perdido</b> pide un motivo obligatorio. <b>Descartado</b> (spam, pruebas, duplicados) saca la oportunidad de las métricas.', acts: [M('[data-b=stg1]'), W(1000), M('[data-b=stg2]'), W(1000)] },
+        { say: 'Elegí <b>En proceso</b> y tocá Guardar cambio.', acts: [M('[data-b=stg0]'), C, F(function (S) { S.stg = 0; }), M('[data-b=stgsave]'), C, F(function (S) { S.opps[S.cur].st = 2; S.md = ''; })] },
+        { say: 'En <b>Notas</b> dejá lo que hay que recordar: la primera línea queda como título.', acts: [M('[data-b=tab4]'), C, F(function (S) { S.tab = 4; }), M('[data-t="note.txt"]'), C, T('note.txt', 'Pidió cotización con vuelos\nQuiere salir en la segunda quincena de enero'), M('[data-b=savenote]'), C, F(function (S) { var l = S.note.txt.split('\n'); S.notes.unshift({ t: l[0], b: l.slice(1).join(' ') }); S.note.txt = ''; })] },
+        { say: 'En <b>Tareas</b> cargás el compromiso con responsable y vencimiento; todas juntas están en <b>Mis tareas</b>.', acts: [M('[data-b=tab2]'), C, F(function (S) { S.tab = 2; }), W(800), M('[data-n=tasks]'), C, F(function (S) { S.screen = 'tasks'; })] }
+      ] },
+      { id: 'conv', title: 'Conversaciones', steps: [
+        { say: 'En <b>Conversaciones</b> chateás con tus clientes por WhatsApp. Las tarjetas muestran lo pendiente.', acts: [M('[data-n=conv]'), C, F(function (S) { S.screen = 'conv'; }), M('[data-k=unas]'), W(700), M('[data-k=exp]')] },
+        { say: 'Elegí una conversación de la lista: a la derecha ves el chat y a qué oportunidad pertenece.', acts: [M('[data-b=cv0]'), C, F(function (S) { S.cvSel = 0; })] },
+        { say: 'Desde el chat podés <b>mover</b> la conversación a otra oportunidad, cerrarla o cambiar su estado.', acts: [M('[data-b=mvconv]'), W(900), M('[data-b=closeconv]'), W(900), M('[data-b=statconv]')] },
+        { say: 'Con <b>Abrir la oportunidad</b> saltás al detalle.', acts: [M('[data-b=openopp]'), C, F(function (S) { S.cur = cidx(S, 1041); S.tab = 0; S.screen = 'opp'; })] }
       ] },
       { id: 'clientes', title: 'Clientes', steps: [
-        { say: 'En <b>Clientes</b> cargá nombre, apellido y teléfono.', acts: [M('[data-n=clients]'), C, F(function (S) { S.screen = 'clients'; }), M('[data-t="cl.n"]'), C, T('cl.n', 'Carlos'), M('[data-t="cl.a"]'), C, T('cl.a', 'Ruiz'), M('[data-t="cl.p"]'), C, T('cl.p', '11 5123-4567')] },
-        { say: 'Tocá <b>Crear</b>: el cliente ya está en tu base.', acts: [M('[data-b=createcl]'), C, F(function (S) { S.clients.unshift({ n: S.cl.n, a: S.cl.a, p: S.cl.p }); S.toast = 'Cliente creado'; S.cl = { n: '', a: '', p: '' }; })] }
+        { say: 'En <b>Clientes</b> están todos tus contactos. Filtrá, importá o exportá la lista.', acts: [M('[data-n=clients]'), C, F(function (S) { S.screen = 'clients'; }), W(500), M('[data-b=imp]')] },
+        { say: 'Tocá <b>Nuevo Cliente</b> y completá nombre, apellido y teléfono (obligatorios).', acts: [M('[data-b=newcl]'), C, F(function (S) { S.md = 'newcl'; }), M('[data-t="cl.n"]'), C, T('cl.n', 'Martín'), M('[data-t="cl.a"]'), C, T('cl.a', 'Salas'), M('[data-t="cl.p"]'), C, T('cl.p', '+54 9 11 5550-0199'), M('[data-t="cl.e"]'), C, T('cl.e', 'martin.salas@ejemplo.com')] },
+        { say: 'Tocá <b>Crear</b>: el cliente ya está en tu base.', acts: [M('[data-b=createcl]'), C, F(function (S) { S.clients.unshift({ id: 2005, n: S.cl.n + ' ' + S.cl.a, p: S.cl.p, e: S.cl.e, c: 0 }); S.md = ''; S.hl = 0; })] }
       ] },
       { id: 'itinerarios', title: 'Itinerarios', steps: [
-        { say: 'Creá un <b>Nuevo itinerario</b> y subí los vouchers.', acts: [F(function (S) { S.toast = ''; }), M('[data-n=itins]'), C, F(function (S) { S.screen = 'itins'; }), M('[data-b=newit]'), C, F(function (S) { S.screen = 'itfile'; }), M('[data-b=vch]'), C, F(function (S) { S.vch = true; })] },
-        { say: '<b>Guardá</b> y después tocá Continuar: nada se guarda solo.', acts: [M('[data-b=itsave]'), C, F(function (S) { S.itSaved = true; }), M('[data-b=itnext]'), C, F(function (S) { S.screen = 'itdes'; })] },
-        { say: 'Elegí el <b>color y el diseño</b>, y publicalo.', acts: [M('[data-b=ic2]'), C, F(function (S) { S.icol = 2; }), M('[data-b=ds2]'), C, F(function (S) { S.ides = 2; }), M('[data-b=itpub]'), C, F(function (S) { S.pub = true; })] },
-        { say: '<b>Copiá el enlace</b> y mandáselo a tu cliente.', acts: [M('.linkb'), C, F(function (S) { S.toast = 'Enlace copiado'; })] }
+        { say: 'En <b>Itinerarios</b> armás el viaje de cada cliente y ves cómo avanza.', acts: [F(function (S) { S.hl = -1; }), M('[data-n=itins]'), C, F(function (S) { S.screen = 'itins'; })] },
+        { say: 'Tocá <b>Nuevo Itinerario</b>: nombre, cliente, fechas y pasajeros.', acts: [M('[data-b=newit]'), C, F(function (S) { S.md = 'newit'; }), M('[data-t="it.name"]'), C, T('it.name', 'Cancún Ferrer x2'), M('[data-b=itc]'), C, F(function (S) { S.dd = 'itc'; }), M('[data-b=itcl0]'), C, F(function (S) { S.it.cli = 'Lucía Ferrer'; S.dd = ''; }), M('[data-t="it.from"]'), C, T('it.from', '12/01/2027'), M('[data-t="it.to"]'), C, T('it.to', '19/01/2027'), M('[data-t="it.pax"]'), C, T('it.pax', '2')] },
+        { say: 'El <b>estado</b> arranca en Pendiente y se actualiza solo: no se puede cambiar a mano.', acts: [M('[data-b=itstate]'), W(1200), M('[data-b=createit]'), C, F(function (S) { S.itins.unshift({ n: S.it.name, c: S.it.cli, a: S.it.from, b: S.it.to, p: S.it.pax, s: 'Pendiente' }); S.md = ''; S.hl = 0; })] },
+        { say: 'En cada fila podés editar, ver, <b>descargar los vouchers en PDF</b> o eliminar (según el estado).', acts: [F(function (S) { S.hl = -1; }), M('[data-b=pdf1]')] }
       ] },
       { id: 'grupos', title: 'Grupos', steps: [
-        { say: 'Armá un <b>grupo</b>: nombre, clientes tildados y Confirmar.', acts: [F(function (S) { S.toast = ''; }), M('[data-n=groups]'), C, F(function (S) { S.screen = 'groups'; }), M('[data-t="g.name"]'), C, T('g.name', 'Viajeros a Europa'), M('[data-b=gp0]'), C, F(function (S) { S.g.pick[0] = true; }), M('[data-b=gp1]'), C, F(function (S) { S.g.pick[1] = true; }), M('[data-b=gconf]'), C, F(function (S) { S.groups.push({ n: S.g.name, c: 2 }); S.toast = 'Grupo creado'; })] }
+        { say: 'Los <b>Grupos</b> sirven para segmentar clientes, por ejemplo para una campaña.', acts: [M('[data-n=groups]'), C, F(function (S) { S.screen = 'groups'; })] },
+        { say: 'Tocá <b>Nuevo Grupo</b> y escribí el nombre.', acts: [M('[data-b=newgr]'), C, F(function (S) { S.md = 'newgr'; }), M('[data-t="g.name"]'), C, T('g.name', 'Viajeros al Caribe')] },
+        { say: 'Tildá los clientes que van en el grupo y tocá <b>Confirmar Selección</b>.', acts: [M('[data-b=gp0]'), C, F(function (S) { S.g.pick[0] = true; }), M('[data-b=gp1]'), C, F(function (S) { S.g.pick[1] = true; }), M('[data-b=gconf]'), C, F(function (S) { S.groups.push({ n: S.g.name, c: S.g.pick.filter(Boolean).length }); S.md = ''; S.hl = 0; })] }
+      ] },
+      { id: 'campanas', title: 'Campañas', steps: [
+        { say: 'En <b>Campañas</b> mandás mensajes de WhatsApp a un grupo de clientes. Mirá tu cupo diario y la calidad de la cuenta.', acts: [F(function (S) { S.hl = -1; }), M('[data-n=camps]'), C, F(function (S) { S.screen = 'camps'; }), M('[data-k=cupo]'), W(700), M('[data-k=cal]')] },
+        { say: 'Tocá <b>Nueva campaña</b>. El paso 1 es la <b>audiencia</b>: ponele un nombre interno (no lo ve el cliente).', acts: [M('[data-b=newcamp]'), C, F(function (S) { S.screen = 'newcamp'; }), M('[data-t="cc.name"]'), C, T('cc.name', 'Promo Caribe enero')] },
+        { say: 'Elegí el <b>grupo</b> que armaste y tocá Continuar. Después seguís con Mensaje, Contexto y envío y Revisión.', acts: [M('[data-b=cg0]'), C, F(function (S) { S.cc.grp = true; }), M('[data-b=ccont]')] }
+      ] },
+      { id: 'config', title: 'Configuración', steps: [
+        { say: 'En <b>Configuración</b> definís los días y horarios de atención. Sacá un día tocando la ×.', acts: [M('[data-n=cfg]'), C, F(function (S) { S.screen = 'cfg'; S.ctab = 0; }), M('[data-b=daysat]'), C, F(function (S) { S.cf.sat = false; })] },
+        { say: 'Elegí el <b>horario de cierre</b> y revisá el mensaje que reciben los clientes fuera de horario.', acts: [M('[data-b=cl]'), C, F(function (S) { S.dd = 'cl'; }), M('[data-b=clo2]'), C, F(function (S) { S.cf.cl = '19:00'; S.dd = ''; }), M('[data-t="cf.msg"]'), W(800), M('[data-b=cfsave]'), C, F(function (S) { S.saved = true; })] },
+        { say: 'En <b>Configuración de la IA</b> prendés el asistente y elegís qué puede cotizar: paquetes y/o vuelos.', acts: [F(function (S) { S.toast = ''; }), M('[data-b=ct2]'), C, F(function (S) { S.ctab = 2; }), M('[data-b=tgfl]'), C, F(function (S) { S.ia.fl = true; })] },
+        { say: 'Si una opción queda apagada, la IA <b>deriva al cliente a un asesor</b>. Poné un nombre para tu asistente y guardá.', acts: [M('[data-t="ia.name"]'), C, T('ia.name', 'Lola'), M('[data-b=cfsave]'), C, F(function (S) { S.saved = true; })] }
       ] }
     ]
   };

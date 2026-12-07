@@ -176,19 +176,18 @@ GUIDES = [
         lead="Gestioná oportunidades, clientes e itinerarios. Todo tu negocio, en un solo lugar.",
         contact=("Consultas de GEA Connect", CONTACT_CRM),
         topics=[
-            dict(id="activar", title="Activarlo", steps=[
+            dict(id="activar", title="Entrar", steps=[
                 S("Qué es GEA Connect", [
                     "Es el CRM de Grupo GEA para agencias de viaje.",
                     "Desde ahí gestionás tus oportunidades, tu base de clientes y los itinerarios."], "crm-02"),
-                S("Cómo se activa", [
-                    "Se habilita a pedido de cada agencia: lo activa el equipo de GEA.",
-                    "Escribí a connect@grupogea.la con el nombre de tu agencia y el usuario de la intranet.",
-                    "Cuando esté activo, ves el botón GEA Connect al final del menú lateral."], "crm-03"),
+                S("Cómo se entra", [
+                    "En el menú lateral de la intranet, tocá el botón GEA CONNECT, al final.",
+                    "Se abre en una pestaña nueva, con tu mismo usuario."], "crm-03"),
             ]),
             dict(id="mapa", title="Menú y roles", steps=[
                 S("El menú lateral", [
-                    "Oportunidades, Mis tareas, Clientes, Itinerarios, Grupos y Configuración.",
-                    "Conversaciones y Campañas requieren la IA vinculada a tu WhatsApp."], "crm-04"),
+                    "Oportunidades, Mis tareas, Conversaciones, Clientes, Itinerarios, Grupos, Campañas y Configuración.",
+                    "Conversaciones y Campañas funcionan con tu WhatsApp Business."], "crm-04"),
                 S("Qué ve cada usuario", [
                     "Asesor: ve sus oportunidades y las que no tienen asesor, y puede tomar una.",
                     "Director: ve todas, asigna y reasigna, ve tareas de otros y maneja las Campañas."], "crm-05"),
@@ -271,7 +270,7 @@ GUIDES = [
                     "Horarios de atención, zona horaria y mensaje fuera de horario.",
                     "Campañas: activación del módulo, precio y límites de envío.",
                     "Configuración de la IA: nombre, personalidad y qué puede cotizar."], "crm-30"),
-                S("El siguiente paso: GEA Connect + IA", [
+                S("Sumá Conversaciones y Campañas", [
                     "Con la IA vinculada a tu WhatsApp sumás Conversaciones y Campañas.",
                     "Necesitás una línea nueva con abono fijo de Claro, sin activar en WhatsApp.",
                     "Necesitás ser administrador del perfil comercial de Meta, ya verificado."], "crm-31",
@@ -335,7 +334,7 @@ SHORTCUTS = [
     ("Sumar contenido a mi web", "contenidos", "tipos"),
     ("Crear una oportunidad", "crm", "oport"),
     ("Armar un itinerario", "crm", "itin"),
-    ("Activar GEA Connect", "crm", "activar"),
+    ("Entrar a GEA Connect", "crm", "activar"),
     ("Ver el seguro de la red", "seguro", "que-es"),
 ]
 
