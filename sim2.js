@@ -194,9 +194,9 @@
   var CHATS = [
     { n: 'Lucía Ferrer', ph: '+54 9 11 5550-0188', last: 'Somos 2 adultos, en enero.', opp: 1041,
       m: [['c', 'Hola, quiero viajar a Cancún en enero.'], ['a', '¡Hola! Soy Lola, la asistente virtual de la agencia. ¿Cuántas personas viajan?'], ['c', 'Somos 2 adultos, en enero.']] },
-    { n: 'Sin identificar', ph: '+54 9 11 5550-0142', last: 'Hola, ¿tienen paquetes al Caribe?', opp: 1042,
+    { n: 'Sin identificar', ph: '+54 9 11 5550-0142', last: 'Hola, ¿tienen paquetes al Caribe?', opp: 1042, st: 'Con IA',
       m: [['c', 'Hola, ¿tienen paquetes al Caribe?'], ['a', '¡Hola! Soy Lola. ¿Me decís tu nombre así te ayudo mejor?']] },
-    { n: 'Nora Acosta', ph: '+54 9 11 5550-0123', last: 'Gracias, espero la cotización.', opp: 1039,
+    { n: 'Nora Acosta', ph: '+54 9 11 5550-0123', last: 'Gracias, espero la cotización.', opp: 1039, st: 'Cerrada',
       m: [['c', 'Gracias, espero la cotización.']] }
   ];
   function cidx(S, id) { for (var i = 0; i < S.opps.length; i++) if (S.opps[i].id === id) return i; return 0; }
@@ -209,7 +209,7 @@
       ],
       o: { q: '', pc: false, typ: -1, title: '', dest: '', pax: '', val: '', org: -1, adv: '' },
       note: { txt: '' }, notes: [], tasks: [], tk: { t: '', d: '', when: 0 }, asg: false,
-      cl2: 0, cltab: 0, iaoff: false, clients: CLIENTS0.slice(), cl: { n: '', a: '', p: '', e: '' },
+      dg: 0, cl2: 0, cltab: 0, iaoff: false, clients: CLIENTS0.slice(), cl: { n: '', a: '', p: '', e: '' },
       itins: [
         { n: 'Familia Acosta x2 Salta', c: 'Nora Acosta', a: '11/10/2026', b: '16/10/2026', p: 2, s: 'Finalizado' },
         { n: 'Tomás Rey x1 Mendoza', c: 'Tomás Rey', a: '03/09/2026', b: '08/09/2026', p: 1, s: 'Finalizado' }
@@ -278,6 +278,10 @@
         '<div class="tbw"><table class="tb"><thead><tr><th></th><th>ID</th><th>Cliente</th><th>Teléfono</th></tr></thead><tbody>' + rows + '</tbody></table></div><small class="ht">' + n + ' cliente' + (n === 1 ? '' : 's') + ' seleccionado' + (n === 1 ? '' : 's') + '</small>' +
         '<div class="rowb"><span class="btn' + (n && S.g.name ? '' : ' dis') + '" data-b="gconf">Confirmar Selección</span><span class="btn out">Cancelar</span></div>');
     }
+    if (o === 'delgr') {
+      return cmodal('Eliminar grupo', '<p class="ht">¿Seguro que querés eliminar el grupo <b>' + esc((S.groups[S.dg] || {}).n || '') + '</b>? Los clientes no se borran.</p>' +
+        '<div class="rowb"><span class="btn" data-b="delok">Aceptar</span><span class="btn out" data-b="delno">Cancelar</span></div>');
+    }
     return '';
   }
   function wm(S, page) { var m = cmodals(S); return m ? m + '<div class="dimmed">' + page + '</div>' : page; }
@@ -340,13 +344,13 @@
       conv: function (S) {
         var sel = CHATS[S.cvSel], oi = cidx(S, sel.opp), op = S.opps[oi];
         var list = CHATS.map(function (c, i) {
-          return '<div class="cvi' + (S.cvSel === i ? ' on' : '') + '" data-b="cv' + i + '"><b>' + esc(c.n) + '</b><small>' + esc(c.last) + '</small><span class="xchip">Asignada</span><small>#' + c.opp + '</small></div>';
+          return '<div class="cvi' + (S.cvSel === i ? ' on' : '') + '" data-b="cv' + i + '"><b>' + esc(c.n) + '</b><small>' + esc(c.last) + '</small><span class="xchip">' + (c.st || 'Asignada') + '</span><small>#' + c.opp + '</small></div>';
         }).join('');
         var msgs = sel.m.map(function (m) { return '<div class="bub ' + m[0] + '">' + esc(m[1]) + '</div>'; }).join('');
         return ctt('Conversaciones', '<span class="btn">+ Nueva Conversación</span>') +
           '<div class="kts">' + ktile('unas', 'Sin asignar', 1, 'Se derivó y nadie las tomó') + ktile('mine', 'Asignadas a mí', 1, '0 sin responder') + ktile('exp', 'Ventana por expirar', 0, 'Menos de 3 h para responder gratis') + ktile('new', 'Nuevas hoy', 3, 'Conversaciones creadas hoy') + '</div>' +
           '<div class="bar">' + fk('Cliente o teléfono') + fk('Estado - Todos') + fk('Asesor - Todos') + fk('Ventana - Todas') + '</div>' +
-          '<div class="cvw"><div class="cvl">' + list + '</div><div class="cvr"><div class="cvh"><div><b>' + esc(sel.n) + '</b><small>' + sel.ph + ' · WhatsApp</small></div><span class="xchip o">◔ Ventana abierta</span><span class="btn out sm" data-b="mvconv">Mover a otra oportunidad</span><span class="btn out sm" data-b="closeconv">Cerrar conversación</span><span class="btn out sm" data-b="statconv">Estado</span></div>' +
+          '<div class="cvw"><div class="cvl">' + list + '</div><div class="cvr"><div class="cvh"><div><b>' + esc(sel.n) + '</b><small>' + sel.ph + ' · WhatsApp</small></div><span class="xchip o">◔ Ventana abierta</span>' + (sel.st === 'Cerrada' ? '<span class="btn out sm">Ver historial</span>' : '') + '<span class="btn out sm" data-b="mvconv">Mover a otra oportunidad</span><span class="btn out sm" data-b="closeconv">Cerrar conversación</span><span class="btn out sm" data-b="statconv">Estado</span></div>' +
           '<div class="band">Esta conversación pertenece a la oportunidad <b>#' + op.id + '</b> — etapa <b>' + CST[op.st] + '</b> · asesor ' + (esc(op.adv) || 'sin asignar') + '. <span class="xlk" data-b="openopp">Abrir la oportunidad ›</span></div><div class="msgs">' + msgs + '</div></div></div>';
       },
       clients: function (S) {
@@ -386,7 +390,7 @@
           '<div class="tbw"><table class="tb"><thead><tr><th>Nombre</th><th>Cliente</th><th>Inicio</th><th>Fin</th><th>Pasajeros</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>');
       },
       groups: function (S) {
-        var rows = S.groups.length ? S.groups.map(function (g, i) { return '<tr class="' + (S.hl === i ? 'new' : '') + '"><td>' + (301 + i) + '</td><td><b>' + esc(g.n) + '</b></td><td>' + g.c + ' clientes</td><td class="act"><i class="g"></i><i class="b"></i></td></tr>'; }).join('') : '<tr><td colspan="4" class="xempty">No se encontraron grupos con estos filtros.</td></tr>';
+        var rows = S.groups.length ? S.groups.map(function (g, i) { return '<tr class="' + (S.hl === i ? 'new' : '') + '"><td>' + (301 + i) + '</td><td><b>' + esc(g.n) + '</b></td><td>' + g.c + ' clientes</td><td class="act"><i class="g"></i><i class="b" data-b="delgr' + i + '"></i></td></tr>'; }).join('') : '<tr><td colspan="4" class="xempty">No se encontraron grupos con estos filtros.</td></tr>';
         return wm(S, ctt('Grupos', '<span class="btn" data-b="newgr">+ Nuevo Grupo</span>') + '<div class="bar">' + fk('Nombre') + '</div>' +
           '<div class="tbw"><table class="tb"><thead><tr><th>ID</th><th>Nombre</th><th>Clientes</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>');
       },
@@ -468,7 +472,8 @@
       { id: 'grupos', title: 'Grupos', steps: [
         { say: 'Los <b>Grupos</b> sirven para segmentar clientes, por ejemplo para una campaña.', acts: [M('[data-n=groups]'), C, F(function (S) { S.screen = 'groups'; })] },
         { say: 'Tocá <b>Nuevo Grupo</b> y escribí el nombre.', acts: [M('[data-b=newgr]'), C, F(function (S) { S.md = 'newgr'; }), M('[data-t="g.name"]'), C, T('g.name', 'Viajeros al Caribe')] },
-        { say: 'Tildá los clientes que van en el grupo y tocá <b>Confirmar Selección</b>.', acts: [M('[data-b=gp0]'), C, F(function (S) { S.g.pick[0] = true; }), M('[data-b=gp1]'), C, F(function (S) { S.g.pick[1] = true; }), M('[data-b=gconf]'), C, F(function (S) { S.groups.push({ n: S.g.name, c: S.g.pick.filter(Boolean).length }); S.md = ''; S.hl = 0; })] }
+        { say: 'Tildá los clientes que van en el grupo y tocá <b>Confirmar Selección</b>.', acts: [M('[data-b=gp0]'), C, F(function (S) { S.g.pick[0] = true; }), M('[data-b=gp1]'), C, F(function (S) { S.g.pick[1] = true; }), M('[data-b=gconf]'), C, F(function (S) { S.groups.push({ n: S.g.name, c: S.g.pick.filter(Boolean).length }); S.md = ''; S.hl = 0; })] },
+        { say: 'Para borrar un grupo, tocá el <b>tacho</b> de su fila y confirmá con <b>Aceptar</b>. Los clientes del grupo no se borran.', acts: [M('[data-b=delgr0]'), C, F(function (S) { S.dg = 0; S.md = 'delgr'; }), M('[data-b=delok]'), C, F(function (S) { S.groups.splice(0, 1); S.md = ''; S.hl = -1; })] }
       ] },
       { id: 'campanas', title: 'Campañas', steps: [
         { say: 'En <b>Campañas</b> mandás mensajes de WhatsApp a un grupo de clientes. Mirá tu cupo diario y la calidad de la cuenta.', acts: [F(function (S) { S.hl = -1; }), M('[data-n=camps]'), C, F(function (S) { S.screen = 'camps'; }), M('[data-k=cupo]'), W(700), M('[data-k=cal]')] },
