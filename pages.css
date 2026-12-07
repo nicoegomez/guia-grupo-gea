@@ -74,6 +74,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 @keyframes hpIn { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: none; } }
 .help-panel h2 { font: 800 1.5rem var(--display); color: var(--blue); }
 .help-panel p { margin: 0; color: var(--muted); }
+.help-panel { max-height: calc(100dvh - 6.5rem); overflow: auto; }
 .hp-close { position: absolute; top: .6rem; right: .6rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: var(--bg); font-size: 1.6rem; cursor: pointer; color: var(--navy); }
 .hp-mail { display: grid; gap: .1rem; padding: .9rem 1rem; border-radius: 14px; background: var(--bg); transition: background-color .2s, color .2s; }
 .hp-mail:hover { background: var(--blue); color: #fff; }
@@ -100,3 +101,37 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 @media (max-width: 640px) { .before { padding: .8rem 1rem; } .before-ico { width: 2.2rem; } .before p { font-size: 1rem; } }
 .hero { min-height: 0; }
 .hero-in { padding-top: clamp(2rem, 5vw, 3.5rem); padding-bottom: clamp(3rem, 6vw, 4.5rem); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.help-panel h2 { padding-right: 3rem; }
+.bot-log { display: grid; gap: .5rem; max-height: 17rem; overflow: auto; align-content: start; padding: .1rem; scroll-behavior: smooth; }
+.bot-msg { max-width: 92%; padding: .65rem .85rem; border-radius: 16px; font-size: .98rem; line-height: 1.4; animation: hpIn .25s cubic-bezier(.16,1,.3,1) both; }
+.bot-msg.bot { background: var(--bg); color: var(--navy); border-bottom-left-radius: 5px; justify-self: start; }
+.bot-msg.me { background: var(--blue); color: #fff; border-bottom-right-radius: 5px; justify-self: end; }
+.bot-msg p { margin: 0 0 .5rem; color: inherit; }
+.bot-link { display: grid; gap: .1rem; padding: .6rem .75rem; margin-bottom: .4rem; border-radius: 12px; background: #fff; border: 2px solid var(--ice); transition: background-color .2s, color .2s; }
+.bot-link:hover { background: var(--blue); color: #fff; }
+.bot-link strong { font-size: .98rem; } .bot-link small { opacity: .75; }
+.bot-acts { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .3rem; }
+.bot-q, .bot-chip { min-height: 2.75rem; padding: .4rem .9rem; border-radius: 999px; border: 2px solid var(--blue); background: #fff; color: var(--blue); font: 700 .92rem var(--display); cursor: pointer; }
+.bot-q.alt { background: var(--blue); color: #fff; }
+.bot-sugg { display: flex; flex-wrap: wrap; gap: .4rem; }
+.bot-chip { border-color: var(--ice); background: var(--bg); color: var(--navy); font-size: .88rem; }
+.bot-chip:hover, .bot-q:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+.bot-form { display: flex; gap: .4rem; }
+.bot-form input { flex: 1; min-width: 0; min-height: 2.9rem; padding: 0 .9rem; border: 2px solid var(--ice); border-radius: 999px; font: 600 1rem var(--body, inherit); }
+.bot-form input:focus-visible { outline: 3px solid var(--orange); outline-offset: 1px; }
+.bot-form button { min-height: 2.9rem; padding: 0 1.1rem; border: 0; border-radius: 999px; background: var(--orange); color: var(--navy); font: 800 .95rem var(--display); cursor: pointer; }
+.bot-h select { width: 100%; min-height: 2.9rem; border: 2px solid var(--ice); border-radius: 12px; padding: 0 .6rem; font: 600 1rem inherit; margin-top: .2rem; background: #fff; }
+.bot-go { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: 0 1.1rem; border-radius: 999px; font: 800 .95rem var(--display); }
+.bot-go.wa { background: #25d366; color: #05381b; } .bot-go.ml { background: var(--blue); color: #fff; }
+.bot-mails > summary { cursor: pointer; font-weight: 700; color: var(--blue); padding: .4rem 0; min-height: 2.75rem; display: flex; align-items: center; }
+.bot-mails[open] { display: grid; gap: .5rem; }
+@media (prefers-reduced-motion: reduce) { .bot-msg { animation: none; } .bot-log { scroll-behavior: auto; } }
+.help-panel { grid-template-columns: minmax(0, 1fr); overflow-x: hidden; }
+.help-panel > * { min-width: 0; }
+.bot-log { grid-template-columns: minmax(0, 1fr); max-height: min(19rem, 40dvh); min-height: 7rem; }
+.bot-msg { min-width: 0; overflow-wrap: anywhere; }
+.bot-h select { max-width: 100%; }
+.help-panel.has-q .bot-sugg { display: none; }
+@media (max-width: 520px) { .help-panel { padding: 1.1rem; gap: .55rem; } .bot-form input { font-size: 16px; } }

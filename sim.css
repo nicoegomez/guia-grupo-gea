@@ -119,7 +119,7 @@
 .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
 .g3b { display: grid; grid-template-columns: 1.4fr 1fr .5fr; gap: 12px; margin-top: 6px; align-items: end; }
-.panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f7f9fe; border: 1px solid #e6ecf8; border-radius: 10px; padding: 8px 12px; margin: 8px 0 4px; }
+.sim-stage .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f7f9fe; border: 1px solid #e6ecf8; border-radius: 10px; padding: 8px 12px; margin: 8px 0 4px; }
 .cl { display: flex; align-items: center; gap: 10px; } .cl i { width: 28px; height: 20px; border-radius: 3px; display: block; }
 .hex { border: 1px solid var(--ibd); border-radius: 999px; height: 30px; padding: 0 14px; display: inline-flex; align-items: center; font-size: 12px; color: var(--it); min-width: 90px; background: #fff; }
 .imgrow { display: flex; align-items: center; gap: 12px; margin: 2px 0 6px; } .fname { color: #11793a; font-weight: 700; font-size: 12px; }

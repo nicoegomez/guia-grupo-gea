@@ -307,6 +307,63 @@
     fab.addEventListener("click", function () { set(panel.hidden); });
     $(".hp-close", panel).addEventListener("click", function () { set(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) set(false); });
+    initBot(panel, function () { set(false); });
+  }
+
+  /* ---------- Asistente: responde con el contenido de la guia y, si no sabe, deriva al comercial ---------- */
+  var STOP = "como hago hacer quiero puedo podes puede necesito necesitas para donde esta estan sobre tengo tiene tienen mucho algo cosa esto esta este eso desde hasta pero porque cuando cual cuales mis nuestro nuestra una unos unas del los las con sin por que".split(" ");
+  function initBot(panel, close) {
+    var log = $("#botlog", panel), form = $("#botform", panel), inp = $("#botq", panel), sug = $("#botsugg", panel);
+    if (!log || !form) return;
+    var root = document.documentElement.getAttribute("data-root") || "";
+    var index = (window.__INDEX || []).map(function (it) { it.h = norm(it.hay); it.t = norm(it.title + " " + it.where); return it; });
+    var execs = window.__EXECS || [], last = "", started = false;
+    function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt) n.textContent = txt; return n; }
+    function say(node, me) { var b = el("div", "bot-msg " + (me ? "me" : "bot")); if (typeof node === "string") b.textContent = node; else b.appendChild(node); log.appendChild(b); log.scrollTop = log.scrollHeight; return b; }
+    function stem(w) { return w.length > 5 ? w.slice(0, 5) : w; }
+    function find(text) {
+      var ws = norm(text).split(/[^a-z0-9]+/).filter(function (w) { return w.length > 2 && STOP.indexOf(w) < 0; });
+      if (!ws.length) return [];
+      var st = ws.map(stem), need = Math.max(1, Math.ceil(st.length / 2));
+      return index.map(function (it) {
+        var s = 0; st.forEach(function (w) { if (it.t.indexOf(w) > -1) s += 3; else if (it.h.indexOf(w) > -1) s += 1; });
+        var hit = st.filter(function (w) { return it.h.indexOf(w) > -1; }).length;
+        return { it: it, s: hit >= need ? s : 0 };
+      }).filter(function (r) { return r.s > 0; }).sort(function (a, b) { return b.s - a.s; }).filter(function (r, i, arr) { return r.s >= arr[0].s / 2; }).slice(0, 3).map(function (r) { return r.it; });
+    }
+    function btn(txt, cls, fn) { var b = el("button", cls, txt); b.type = "button"; b.addEventListener("click", fn); return b; }
+    function human(q) {
+      var box = el("div", "bot-h"); box.appendChild(el("p", "", "Escribile a tu comercial y te responde a la brevedad. Elegí quién es:"));
+      var sel = el("select"); sel.setAttribute("aria-label", "Tu ejecutivo comercial");
+      var o0 = el("option", "", "Elegí tu ejecutivo/a"); o0.value = ""; sel.appendChild(o0);
+      execs.forEach(function (x, i) { var o = el("option", "", x.n); o.value = i; sel.appendChild(o); });
+      var saved = ""; try { saved = localStorage.getItem("gea-exec") || ""; } catch (e) { /* noop */ }
+      if (saved !== "" && execs[+saved]) sel.value = saved;
+      var acts = el("div", "bot-acts");
+      function build() {
+        acts.innerHTML = ""; var x = execs[+sel.value]; if (sel.value === "" || !x) return;
+        try { localStorage.setItem("gea-exec", sel.value); } catch (e) { /* noop */ }
+        var page = (document.title || "la guía").split("·")[0].trim();
+        var msg = "Hola " + x.n.split(" ")[0] + ", tengo una duda con la guía para agencias (" + page + "): " + (q || "");
+        if (x.tel) { var w = el("a", "bot-go wa", "WhatsApp"); w.href = "https://wa.me/" + x.tel + "?text=" + encodeURIComponent(msg); w.target = "_blank"; w.rel = "noopener"; acts.appendChild(w); }
+        var m = el("a", "bot-go ml", "Mail"); m.href = "mailto:" + x.mail + "?subject=" + encodeURIComponent("Duda sobre la guía para agencias") + "&body=" + encodeURIComponent(msg); acts.appendChild(m);
+      }
+      sel.addEventListener("change", function () { build(); log.scrollTop = log.scrollHeight; }); box.appendChild(sel); box.appendChild(acts); build(); say(box);
+    }
+    function answer(q) {
+      last = q; var hits = find(q);
+      if (!hits.length) { say("No encontré eso en la guía."); human(q); return; }
+      var box = el("div", "bot-r"); box.appendChild(el("p", "", "Mirá, esto puede ayudarte:"));
+      hits.forEach(function (h) { var a = el("a", "bot-link"); a.href = root + h.url; a.innerHTML = "<strong></strong><small></small>"; a.firstChild.textContent = h.title; a.lastChild.textContent = h.where; a.addEventListener("click", close); box.appendChild(a); });
+      var ask = el("div", "bot-acts"); ask.appendChild(btn("Me sirvió", "bot-q", function () { ask.remove(); say("¡Genial! Si necesitás algo más, escribime.", false); }));
+      ask.appendChild(btn("Quiero hablar con mi comercial", "bot-q alt", function () { ask.remove(); human(q); }));
+      box.appendChild(ask); say(box);
+    }
+    function ask(q) { q = q.trim(); if (!q) return; panel.classList.add("has-q"); say(q, true); inp.value = ""; setTimeout(function () { answer(q); }, 280); }
+    form.addEventListener("submit", function (e) { e.preventDefault(); ask(inp.value); });
+    ["Cambiar mi logo", "Armar un banner", "Crear un itinerario", "Cargar mis redes"].forEach(function (t) { sug.appendChild(btn(t, "bot-chip", function () { ask(t); })); });
+    var fab = $("#helpfab");
+    fab.addEventListener("click", function () { if (!started && !panel.hidden) { started = true; say("¡Hola! Soy el asistente de la guía. Contame qué querés hacer y te muestro dónde está. Si no lo encuentro, te conecto con tu comercial."); } if (!panel.hidden) setTimeout(function () { inp.focus(); }, 60); });
   }
 
   /* ---------- Current section in nav ---------- */

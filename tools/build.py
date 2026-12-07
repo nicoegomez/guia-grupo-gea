@@ -185,11 +185,17 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 </footer>
 <button class="help-fab" type="button" id="helpfab" aria-expanded="false" aria-controls="helppanel">{helpico}<span>¿Necesitás ayuda?</span></button>
-<aside class="help-panel" id="helppanel" hidden aria-label="Ayuda">
+<aside class="help-panel" id="helppanel" hidden aria-label="Asistente de ayuda">
 <button class="hp-close" type="button" aria-label="Cerrar la ayuda">×</button>
-<h2>¿Te trabaste?</h2>
-<p>No pasa nada. Escribinos y te ayudamos.</p>
-{helpc}
+<h2>Asistente GEA</h2>
+<div class="bot-log" id="botlog" role="log" aria-live="polite" aria-label="Conversación"></div>
+<div class="bot-sugg" id="botsugg"></div>
+<form class="bot-form" id="botform" autocomplete="off">
+<label class="sr-only" for="botq">Escribí tu duda</label>
+<input id="botq" type="text" placeholder="Escribí tu duda. Ej: cambiar mi logo" enterkeyhint="send">
+<button type="submit" aria-label="Enviar">Enviar</button>
+</form>
+<details class="bot-mails"><summary>Otros contactos</summary>{helpc}</details>
 <a class="hp-home" href="{root}">← Volver al inicio y elegir otra cosa</a>
 </aside>
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Imagen ampliada">
@@ -360,7 +366,8 @@ def search_index():
         for it in row:
             n = it[1]; que = it[4] if len(it) > 4 else ""
             items.append(dict(title=n, where="Proveedores › " + cat, url="proveedores/", hay="proveedor %s %s %s" % (cat, n, que)))
-    open(os.path.join(ROOT, "search-index.js"), "w", encoding="utf-8").write("window.__INDEX=" + _json.dumps(items, ensure_ascii=False) + ";")
+    execs = [dict(n=x["n"], tel=x.get("tel", ""), mail=x["mail"]) for x in EXECUTIVES]
+    open(os.path.join(ROOT, "search-index.js"), "w", encoding="utf-8").write("window.__INDEX=" + _json.dumps(items, ensure_ascii=False) + ";window.__EXECS=" + _json.dumps(execs, ensure_ascii=False) + ";")
 
 
 home_page()
