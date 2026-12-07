@@ -351,13 +351,13 @@ ROTATING = ["armar un banner", "cambiar tu logo", "cargar tus redes", "crear una
 
 # Fichas de ejecutivos (solo datos confirmados por Nico). foto: archivo en assets/img o "" (muestra iniciales).
 EXECUTIVES = [
-    dict(n="Daiana Meneguzzi", mail="daianameneguzzi@grupogea.la", tel="5491131402456", foto=""),
-    dict(n="Reinaldo Giraudo", mail="reinaldogiraudo@grupogea.la", tel="5493518000416", foto=""),
+    dict(n="Daiana Meneguzzi", mail="daianameneguzzi@grupogea.la", tel="5491131402456", foto="exec-daiana-meneguzzi.webp"),
+    dict(n="Reinaldo Giraudo", mail="reinaldogiraudo@grupogea.la", tel="5493518000416", foto="exec-reinaldo-giraudo.webp"),
     dict(n="Gabriela Granero", mail="gabrielagranero@grupogea.la", tel="5493518000486", foto=""),
-    dict(n="Daniel Ciccioli", mail="danielciccioli@grupogea.la", tel="5492995685555", foto=""),
-    dict(n="Carolina Martinez", mail="carolinamartinez@grupogea.la", tel="5491127976866", foto=""),
-    dict(n="Ayrton Goniat", mail="ayrtongoniat@grupogea.la", tel="5493417831863", foto=""),
-    dict(n="Thiago Rojas", mail="thiagorojas@grupogea.la", tel="5491178903183", foto=""),
-    dict(n="Gonzalo Viduido", mail="gonzaloviduido@grupogea.la", tel="5491178921977", foto=""),
+    dict(n="Daniel Ciccioli", mail="danielciccioli@grupogea.la", tel="5492995685555", foto="exec-daniel-ciccioli.webp"),
+    dict(n="Carolina Martinez", mail="carolinamartinez@grupogea.la", tel="5491127976866", foto="exec-carolina-martinez.webp"),
+    dict(n="Ayrton Goniat", mail="ayrtongoniat@grupogea.la", tel="5493417831863", foto="exec-ayrton-goniat.webp"),
+    dict(n="Thiago Rojas", mail="thiagorojas@grupogea.la", tel="5491178903183", foto="exec-thiago-rojas.webp"),
+    dict(n="Gonzalo Viduido", mail="gonzaloviduido@grupogea.la", tel="5491178921977", foto="exec-gonzalo-viduido.webp"),
     dict(n="Nicolás Gómez", mail="nicolasgomez@grupogea.la", tel="5491157222115", foto="exec-nicolas-gomez.webp"),
 ]
