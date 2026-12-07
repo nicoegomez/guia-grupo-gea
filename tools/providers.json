@@ -1,1 +1,402 @@
-[["mayoristas", "Operadores Mayoristas", [["mayoristas-aero", "Aero", 170, 136], ["mayoristas-all-seasons", "All Seasons", 386, 105], ["mayoristas-amichi", "Amichi", 352, 91], ["mayoristas-brt", "BRT", 292, 140], ["mayoristas-cuarto-continente", "Cuarto Continente", 420, 58], ["mayoristas-delfos", "Delfos Tour", 210, 176], ["mayoristas-destefanis", "Destefanis Travel", 346, 116], ["mayoristas-dopazo-ravenna", "Dopazo & Ravenna", 294, 146], ["mayoristas-estilo-plus", "Estilo Plus", 324, 122], ["mayoristas-grupo-ocho", "Grupo Ocho", 340, 120], ["mayoristas-hotel-do", "HotelDO", 364, 84], ["mayoristas-julia-tours", "Julia Tours", 358, 80], ["mayoristas-midas", "Midas", 296, 104], ["mayoristas-logan", "Logan Travel", 314, 108], ["mayoristas-mundo-tour", "Mundo Tour", 284, 166], ["mayoristas-ola", "Ola", 224, 110], ["mayoristas-piamonte", "Piamonte", 364, 87], ["mayoristas-siga", "Siga", 160, 164], ["mayoristas-station-travel", "Station Travel", 374, 92], ["mayoristas-taiar", "Taiar", 336, 104], ["mayoristas-ticketya", "TicketYa", 238, 86], ["mayoristas-chasma-tours", "Chasma Tours", 216, 86], ["mayoristas-tip-travel", "Tip Travel", 160, 155], ["mayoristas-trayecto-uno", "Trayecto Uno", 190, 166], ["mayoristas-tucano-tours", "Tucano Tours", 382, 106], ["mayoristas-vietur", "Vietur", 332, 115], ["mayoristas-civitatis", "Civitatis", 292, 84], ["mayoristas-club-med", "Club Med", 376, 84], ["mayoristas-bedsonline", "Bedsonline", 372, 100]]], ["aereos", "Consolidadores Aéreos", [["aereos-ticketya", "TicketYa", 238, 86], ["aereos-chasma-tours", "Chasma Tours", 216, 86], ["aereos-tucano-tours", "Tucano Tours", 382, 106]]], ["gds", "GDS", [["gds-amadeus", "Amadeus", 358, 71], ["gds-sabre", "Sabre", 292, 80]]], ["asistencia", "Asistencia al viajero", [["asistencia-assist-card", "Assist Card", 310, 110], ["asistencia-intermac", "Intermac Assistance", 276, 110], ["asistencia-universal-assistance", "Universal Assistance", 316, 94]]], ["trenes", "Trenes", [["trenes-tren-solar", "Tren Solar de Jujuy", 332, 144]]], ["buses", "Buses", [["buses-buenos-aires-bus", "Buenos Aires Bus", 296, 190], ["buses-central-de-pasajes", "Central de Pasajes", 200, 200]]], ["cruceros", "Cruceros, Fluviales, Embarcaciones", [["cruceros-costa", "Costa", 180, 139], ["cruceros-msc", "MSC", 324, 100], ["cruceros-colonia-express", "Colonia Express", 264, 129], ["cruceros-skorpios", "Skorpios", 216, 149], ["cruceros-dawe-yachts", "Dawe Yachts", 304, 87], ["cruceros-discover-the-world", "Discover the World", 314, 110], ["cruceros-silversea", "Silversea", 276, 97], ["cruceros-vanguard-marketing", "Vanguard Marketing", 232, 84]]], ["autos", "Alquiler de autos", [["autos-agentcars", "Agentcars", 400, 93], ["autos-booking-cars", "Booking Cars", 336, 108], ["autos-avis", "Avis", 194, 89], ["autos-budget", "Budget", 352, 92], ["autos-europcar", "Europcar", 268, 120], ["autos-hertz", "Hertz", 222, 98]]], ["backoffice", "Back Office", [["backoffice-turismatica", "Turismatica", 350, 133]]], ["merch", "Merchandising", [["merch-sebiplast", "SebiPlast", 274, 140]]]]
+[
+ [
+  "mayoristas",
+  "Operadores Mayoristas",
+  [
+   [
+    "mayoristas-aero",
+    "Aero",
+    170,
+    136
+   ],
+   [
+    "mayoristas-all-seasons",
+    "All Seasons",
+    386,
+    105
+   ],
+   [
+    "mayoristas-amichi",
+    "Amichi",
+    352,
+    91,
+    "Especialista en Argentina"
+   ],
+   [
+    "mayoristas-brt",
+    "BRT",
+    292,
+    140,
+    "Operadora brasileña con oficina en Buenos Aires"
+   ],
+   [
+    "mayoristas-cuarto-continente",
+    "Cuarto Continente",
+    420,
+    58
+   ],
+   [
+    "mayoristas-delfos",
+    "Delfos Tour",
+    210,
+    176
+   ],
+   [
+    "mayoristas-destefanis",
+    "Destefanis Travel",
+    346,
+    116
+   ],
+   [
+    "mayoristas-dopazo-ravenna",
+    "Dopazo & Ravenna",
+    294,
+    146,
+    "Salidas grupales internacionales"
+   ],
+   [
+    "mayoristas-estilo-plus",
+    "Estilo Plus",
+    324,
+    122
+   ],
+   [
+    "mayoristas-grupo-ocho",
+    "Grupo Ocho",
+    340,
+    120
+   ],
+   [
+    "mayoristas-hotel-do",
+    "HotelDO",
+    364,
+    84,
+    "Hoteles online para agencias (B2B)"
+   ],
+   [
+    "mayoristas-julia-tours",
+    "Julia Tours",
+    358,
+    80,
+    "Europa, exóticos y salidas grupales"
+   ],
+   [
+    "mayoristas-midas",
+    "Midas",
+    296,
+    104
+   ],
+   [
+    "mayoristas-logan",
+    "Logan Travel",
+    314,
+    108
+   ],
+   [
+    "mayoristas-mundo-tour",
+    "Mundo Tour",
+    284,
+    166,
+    "Deportes y eventos"
+   ],
+   [
+    "mayoristas-ola",
+    "Ola",
+    224,
+    110,
+    "Turismo emisivo y receptivo"
+   ],
+   [
+    "mayoristas-siga",
+    "Siga",
+    160,
+    164
+   ],
+   [
+    "mayoristas-station-travel",
+    "Station Travel",
+    374,
+    92
+   ],
+   [
+    "mayoristas-taiar",
+    "Taiar",
+    336,
+    104
+   ],
+   [
+    "mayoristas-ticketya",
+    "TicketYa",
+    238,
+    86
+   ],
+   [
+    "mayoristas-chasma-tours",
+    "Chasma Tours",
+    216,
+    86
+   ],
+   [
+    "mayoristas-tip-travel",
+    "Tip Travel",
+    160,
+    155
+   ],
+   [
+    "mayoristas-trayecto-uno",
+    "Trayecto Uno",
+    190,
+    166
+   ],
+   [
+    "mayoristas-tucano-tours",
+    "Tucano Tours",
+    382,
+    106
+   ],
+   [
+    "mayoristas-vietur",
+    "Vietur",
+    332,
+    115
+   ],
+   [
+    "mayoristas-civitatis",
+    "Civitatis",
+    292,
+    84,
+    "Excursiones y actividades"
+   ],
+   [
+    "mayoristas-club-med",
+    "Club Med",
+    376,
+    84,
+    "Resorts all inclusive"
+   ],
+   [
+    "mayoristas-bedsonline",
+    "Bedsonline",
+    372,
+    100,
+    "Banco de camas de hoteles"
+   ]
+  ]
+ ],
+ [
+  "aereos",
+  "Consolidadores Aéreos",
+  [
+   [
+    "aereos-ticketya",
+    "TicketYa",
+    238,
+    86
+   ],
+   [
+    "aereos-chasma-tours",
+    "Chasma Tours",
+    216,
+    86
+   ],
+   [
+    "aereos-tucano-tours",
+    "Tucano Tours",
+    382,
+    106
+   ]
+  ]
+ ],
+ [
+  "gds",
+  "GDS",
+  [
+   [
+    "gds-amadeus",
+    "Amadeus",
+    358,
+    71
+   ],
+   [
+    "gds-sabre",
+    "Sabre",
+    292,
+    80
+   ]
+  ]
+ ],
+ [
+  "asistencia",
+  "Asistencia al viajero",
+  [
+   [
+    "asistencia-assist-card",
+    "Assist Card",
+    310,
+    110
+   ],
+   [
+    "asistencia-intermac",
+    "Intermac Assistance",
+    276,
+    110
+   ],
+   [
+    "asistencia-universal-assistance",
+    "Universal Assistance",
+    316,
+    94
+   ]
+  ]
+ ],
+ [
+  "trenes",
+  "Trenes",
+  [
+   [
+    "trenes-tren-solar",
+    "Tren Solar de Jujuy",
+    332,
+    144
+   ]
+  ]
+ ],
+ [
+  "buses",
+  "Buses",
+  [
+   [
+    "buses-buenos-aires-bus",
+    "Buenos Aires Bus",
+    296,
+    190
+   ],
+   [
+    "buses-central-de-pasajes",
+    "Central de Pasajes",
+    200,
+    200
+   ]
+  ]
+ ],
+ [
+  "cruceros",
+  "Cruceros, Fluviales, Embarcaciones",
+  [
+   [
+    "cruceros-costa",
+    "Costa",
+    180,
+    139
+   ],
+   [
+    "cruceros-msc",
+    "MSC",
+    324,
+    100
+   ],
+   [
+    "cruceros-colonia-express",
+    "Colonia Express",
+    264,
+    129
+   ],
+   [
+    "cruceros-skorpios",
+    "Skorpios",
+    216,
+    149
+   ],
+   [
+    "cruceros-dawe-yachts",
+    "Dawe Yachts",
+    304,
+    87
+   ],
+   [
+    "cruceros-discover-the-world",
+    "Discover the World",
+    314,
+    110
+   ],
+   [
+    "cruceros-silversea",
+    "Silversea",
+    276,
+    97
+   ],
+   [
+    "cruceros-vanguard-marketing",
+    "Vanguard Marketing",
+    232,
+    84
+   ]
+  ]
+ ],
+ [
+  "autos",
+  "Alquiler de autos",
+  [
+   [
+    "autos-agentcars",
+    "Agentcars",
+    400,
+    93
+   ],
+   [
+    "autos-booking-cars",
+    "Booking Cars",
+    336,
+    108
+   ],
+   [
+    "autos-avis",
+    "Avis",
+    194,
+    89
+   ],
+   [
+    "autos-budget",
+    "Budget",
+    352,
+    92
+   ],
+   [
+    "autos-europcar",
+    "Europcar",
+    268,
+    120
+   ],
+   [
+    "autos-hertz",
+    "Hertz",
+    222,
+    98
+   ]
+  ]
+ ],
+ [
+  "backoffice",
+  "Back Office",
+  [
+   [
+    "backoffice-turismatica",
+    "Turismatica",
+    350,
+    133
+   ]
+  ]
+ ],
+ [
+  "merch",
+  "Merchandising",
+  [
+   [
+    "merch-sebiplast",
+    "SebiPlast",
+    274,
+    140
+   ]
+  ]
+ ]
+]

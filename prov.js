@@ -10,7 +10,7 @@
       groups.forEach(function (g) {
         var okCat = cat === 'all' || g.getAttribute('data-cat') === cat, shown = 0;
         [].forEach.call(g.querySelectorAll('.prov'), function (p) {
-          var ok = okCat && (!t || norm(p.getAttribute('data-name')).indexOf(t) > -1);
+          var ok = okCat && (!t || (norm(p.getAttribute('data-name')).indexOf(t) > -1 || norm(p.getAttribute('data-q')).indexOf(t) > -1));
           p.hidden = !ok; if (ok) shown++;
         });
         g.hidden = !shown; if (shown) any = true;

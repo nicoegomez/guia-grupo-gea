@@ -88,18 +88,37 @@ def intranet_html():
 </div></section>'''
 
 
+PROV_WHAT = {
+    "mayoristas": "Arman y venden viajes: paquetes, hoteles, excursiones y servicios terrestres para que tu agencia los comercialice.",
+    "aereos": "Venden pasajes aéreos con tarifas para agencias.",
+    "gds": "Sistemas de reserva y emisión de aéreos, hoteles y autos.",
+    "asistencia": "Asistencia al viajero y seguros de viaje para tus pasajeros.",
+    "trenes": "Tren turístico.",
+    "buses": "Pasajes y servicios de bus.",
+    "cruceros": "Cruceros marítimos y fluviales y otras embarcaciones.",
+    "autos": "Alquiler de autos para tus clientes.",
+    "backoffice": "Gestión administrativa de tu agencia.",
+    "merch": "Merchandising.",
+}
 import json as _json
 def providers_html():
     data = _json.load(open(os.path.join(os.path.dirname(__file__), "providers.json"), encoding="utf-8"))
     chips = '<button type="button" class="pv-chip is-on" data-cat="all">Todos</button>' + "".join(f'<button type="button" class="pv-chip" data-cat="{i}">{e(t)}</button>' for i, t, _ in data)
     groups = ""
     for i, t, row in data:
-        tiles = "".join(f'<li class="prov" data-name="{e(n.lower())}"><img src="assets/prov/{f}.webp" alt="{e(n)}" width="{w}" height="{h}" loading="lazy" decoding="async"><span>{e(n)}</span></li>' for f, n, w, h in row)
-        groups += f'<section class="prov-group" data-cat="{i}"><h3>{e(t)} <small>{len(row)}</small></h3><ul class="prov-grid">{tiles}</ul></section>'
+        tiles = ""
+        for it in row:
+            f, n, w, h = it[:4]
+            que = it[4] if len(it) > 4 else ""
+            cap = f'<small class="pq">{e(que)}</small>' if que else ""
+            tiles += (f'<li class="prov" data-name="{e(n.lower())}" data-q="{e(que.lower())}"><div class="pbox"><img src="assets/prov/{f}.webp" alt="{e(n)}" width="{w}" height="{h}" loading="lazy" decoding="async"><span>{e(n)}</span></div>{cap}</li>')
+        what = PROV_WHAT.get(i, "")
+        wl = f'<p class="prov-what">{e(what)}</p>' if what else ""
+        groups += f'<section class="prov-group" data-cat="{i}"><h3>{e(t)} <small>{len(row)}</small></h3>{wl}<ul class="prov-grid">{tiles}</ul></section>'
     total = sum(len(r) for _, _, r in data)
     return f'''<section class="provs reveal" id="proveedores">
 <div class="provs-in"><h2 class="sec-title">Proveedores GEA <small>2026-27</small></h2>
-<p class="provs-sub">Los {total} proveedores con los que trabajás desde Grupo GEA. Filtrá por rubro o buscá por nombre.</p>
+<p class="provs-sub">Los {total} proveedores con los que trabajás desde Grupo GEA. Filtrá por rubro o buscá por nombre o por lo que trabajan.</p>
 <div class="pv-tools"><input id="pq" type="search" placeholder="Buscar proveedor" autocomplete="off" aria-label="Buscar proveedor"><div class="pv-chips" role="group" aria-label="Rubros">{chips}</div></div>
 {groups}
 <p class="pv-empty" hidden>No encontramos ese proveedor. Escribinos y lo consultamos.</p></div></section>'''
@@ -338,8 +357,9 @@ def search_index():
                                   hay=" ".join([g["title"], t["title"], s["t"]] + s["b"])))
     data = _json.load(open(os.path.join(os.path.dirname(__file__), "providers.json"), encoding="utf-8"))
     for _, cat, row in data:
-        for f, n, w, h in row:
-            items.append(dict(title=n, where="Proveedores › " + cat, url="proveedores/", hay="proveedor %s %s" % (cat, n)))
+        for it in row:
+            n = it[1]; que = it[4] if len(it) > 4 else ""
+            items.append(dict(title=n, where="Proveedores › " + cat, url="proveedores/", hay="proveedor %s %s %s" % (cat, n, que)))
     open(os.path.join(ROOT, "search-index.js"), "w", encoding="utf-8").write("window.__INDEX=" + _json.dumps(items, ensure_ascii=False) + ";")
 
 
