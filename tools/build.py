@@ -161,7 +161,7 @@ TEMPLATE = """<!DOCTYPE html>
 </main>
 <footer class="footer">
 <div class="footer-in">
-<img class="logo big" src="{root}assets/img/gea-logo.webp" alt="Grupo GEA" width="70" height="70">
+<img class="logo-ext" src="{root}assets/img/logo-extendido-blanco.webp" alt="Grupo GEA, agencias de viajes independientes" width="320" height="86" loading="lazy">
 <p>Seguinos en <strong>@grupogeacomunidad</strong> · <a href="https://grupogea.la" target="_blank" rel="noopener">grupogea.la</a></p>
 </div>
 </footer>

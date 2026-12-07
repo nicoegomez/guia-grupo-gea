@@ -230,7 +230,7 @@
   }
   function cnavAll(S) {
     if (S.cx) return cnav(S);
-    return rnav(S).replace(/<\/div>$/, '<div class="n-gc" data-n="gc"><span class="gcl">GEA CONNECT</span><span class="n-ar">›</span></div></div>');
+    return rnav(S).replace(/<\/div>$/, '<div class="n-gc" data-n="gc" role="img" aria-label="GEA CONNECT"></div></div>');
   }
   function cpill(i) { return '<span class="cpl p' + i + '">' + CST[i] + '</span>'; }
   function ktile(k, l, v, s) { return '<div class="kt" data-k="' + k + '"><span>' + l + '</span><b>' + v + '</b><small>' + s + '</small></div>'; }

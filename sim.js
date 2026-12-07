@@ -79,7 +79,7 @@
   }
 
   function head(S) {
-    return '<div class="sim-head"><button class="burger" data-n="burger" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="logo" aria-hidden="true"><b>GEA</b></span><span class="hd-sp"></span>' +
+    return '<div class="sim-head"><button class="burger" data-n="burger" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="logo" aria-hidden="true"></span><span class="hd-sp"></span>' +
       '<span class="hd-user" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg></span><span class="pill">Ejecutivo</span><span class="hd-out" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></span></div>';
   }
 
@@ -220,7 +220,7 @@
     this.sc = sc; this.root = root; this.chapters = chapters;
     this.flat = [];
     chapters.forEach(function (ch, ci) { ch.steps.forEach(function (st, si) { self.flat.push({ ch: ci, st: st, first: si === 0 }); }); });
-    this.n = 0; this.S = sc.initial(); this.tok = 0; this.auto = false; this.busy = false;
+    var sv = 0.6; try { sv = parseFloat(localStorage.getItem('simSpd')) || 0.6; } catch (e) {} this.spd = sv; this.n = 0; this.S = sc.initial(); this.tok = 0; this.auto = false; this.busy = false;
     this.build();
     this.render();
     this.fit();
@@ -238,6 +238,7 @@
       '</div></div>' +
       '<div class="sim-cap"><div class="sim-cap-t"><span class="sim-n"></span><p></p></div><div class="sim-prog"><i></i></div></div>' +
       '<div class="sim-ctl"><button data-a="prev" aria-label="Paso anterior">‹ Anterior</button><button data-a="play" class="main">▶ Ver</button><button data-a="next" aria-label="Paso siguiente">Siguiente ›</button><button data-a="redo" aria-label="Empezar de nuevo">↺ Repetir</button></div>' +
+      '<div class="sim-spd" role="group" aria-label="Velocidad de la demostración"><span>Velocidad</span><button type="button" data-v="0.35">Muy lenta</button><button type="button" data-v="0.6">Lenta</button><button type="button" data-v="1">Normal</button></div>' +
       '<div class="sim-start" role="dialog" aria-label="Cómo se hace"><div class="sim-start-in"><strong>Mirá cómo se hace en la intranet</strong><p>Es una demostración animada con datos de ejemplo. No cambia nada de tu web.</p><button type="button" data-s="watch" class="go">▶ Mirar cómo se hace</button></div></div>';
     this.stage = r.querySelector('.sim-stage'); this.wrap = r.querySelector('.sim-wrap');
     this.side = r.querySelector('.sim-side'); this.hd = r.querySelector('.sim-hd'); this.main = r.querySelector('.sim-main');
@@ -247,6 +248,14 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'sim-chip'; b.textContent = (i + 1) + '. ' + ch.title; b.setAttribute('data-ch', i);
       b.addEventListener('click', function () { self.jumpChapter(i); }); chips.appendChild(b);
     });
+    var spdBox = r.querySelector('.sim-spd');
+    this.setSpd = function (v, keep) {
+      self.spd = v; self.stage.style.setProperty('--sk', String(1 / v));
+      [].forEach.call(spdBox.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(parseFloat(b.getAttribute('data-v')) === v)); });
+      if (!keep) { try { localStorage.setItem('simSpd', String(v)); } catch (e) {} }
+    };
+    spdBox.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) self.setSpd(parseFloat(b.getAttribute('data-v'))); });
+    this.setSpd(this.spd, true);
     r.querySelector('.sim-ctl').addEventListener('click', function (e) {
       var a = e.target.closest('button'); if (!a) return; var k = a.getAttribute('data-a');
       if (k === 'play') self.togglePlay(); else if (k === 'next') self.step(1); else if (k === 'prev') self.step(-1);
@@ -290,10 +299,11 @@
     if (sc.live) sc.live(this.S, this.main); else if (h && (this.S.screen !== 'publish' || !this.S.published)) h.innerHTML = this.S.screen === 'template' && this.S.tpl < 0 ? '' : pv(this.S);
   };
 
+  Sim.prototype.sl = function (ms) { return sleep(ms / (this.spd || 1)); };
   Sim.prototype.check = function (tok) { if (tok !== this.tok) throw CANCEL; };
 
   Sim.prototype.moveTo = async function (sel, tok, instant) {
-    if (this.narrow && sel.indexOf('[data-n=') === 0 && !this.S.menu) { this.S.menu = true; this.render(); await sleep(instant ? 0 : 450); this.check(tok); }
+    if (this.narrow && sel.indexOf('[data-n=') === 0 && !this.S.menu) { this.S.menu = true; this.render(); await this.sl(instant ? 0 : 450); this.check(tok); }
     var el = this.stage.querySelector(sel);
     if (!el) return null;
     if (instant) return el;
@@ -301,19 +311,19 @@
     if (main.contains(el)) {
       var top = el.getBoundingClientRect().top - main.getBoundingClientRect().top;
       var h = main.clientHeight * this.scale;
-      if (top > h - 70 || top < 10) { main.scrollTo({ top: main.scrollTop + (top - h / 2) / this.scale, behavior: 'smooth' }); await sleep(420); this.check(tok); }
+      if (top > h - 70 || top < 10) { main.scrollTo({ top: main.scrollTop + (top - h / 2) / this.scale, behavior: 'smooth' }); await this.sl(420); this.check(tok); }
     }
     var sr = this.stage.getBoundingClientRect(), er = el.getBoundingClientRect(), sc = this.scale || 1;
     var x = (er.left - sr.left + Math.min(er.width * 0.5, 120)) / sc, y = (er.top - sr.top + er.height * 0.55) / sc;
     this.cursor.classList.add('on'); this.cursor.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-    await sleep(720); this.check(tok);
+    await this.sl(720); this.check(tok);
     return el;
   };
 
   Sim.prototype.click = async function (el, tok, instant) {
     if (instant) return;
     this.cursor.classList.remove('rip-go'); void this.cursor.offsetWidth; this.cursor.classList.add('rip-go');
-    await sleep(220); this.check(tok);
+    await this.sl(220); this.check(tok);
   };
 
   Sim.prototype.type = async function (id, text, tok, instant) {
@@ -321,9 +331,9 @@
     var set = function (v) { setv(S, path, v); if (el) el.value = v; this.refreshPv(); }.bind(this);
     if (instant) { set(text); return; }
     if (el) el.classList.add('typing');
-    for (var i = 1; i <= text.length; i++) { set(text.slice(0, i)); await sleep(48); this.check(tok); }
+    for (var i = 1; i <= text.length; i++) { set(text.slice(0, i)); await this.sl(48); this.check(tok); }
     if (el) el.classList.remove('typing');
-    await sleep(250); this.check(tok);
+    await this.sl(250); this.check(tok);
   };
 
   Sim.prototype.exec = async function (idx, instant, tok) {
@@ -333,7 +343,7 @@
       if (a.m) { last = await this.moveTo(a.m, tok, instant); }
       else if (a.c) { await this.click(last, tok, instant); }
       else if (a.t) { await this.type(a.t[0], a.t[1], tok, instant); }
-      else if (a.w) { if (!instant) { await sleep(a.w); this.check(tok); } }
+      else if (a.w) { if (!instant) { await this.sl(a.w); this.check(tok); } }
       else if (a.f) { a.f(this.S); this.render(); if (!instant && last) { last = this.stage.querySelector('[data-n=__none]'); } }
     }
   };
@@ -372,7 +382,7 @@
       var before = this.tok;
       await this.playOne();
       if (!this.auto || this.tok !== before + 1) break;
-      await sleep(1100);
+      await this.sl(1100);
     }
     if (this.n >= this.flat.length) this.auto = false;
     this.setPlay();
