@@ -67,6 +67,13 @@ GUIDES = [
                     "Tocá Publicar: el botón pasa a Despublicar y tu banner ya está en tu web.",
                     "Para sacarlo de la web, tocá Despublicar."]),
             ]),
+            dict(id="errores", title="Si algo no sale", steps=[
+                S("Lo que más se repite", [
+                    "Antes de publicar, tocá Guardar contenido y esperá el aviso verde.",
+                    "Cada línea del bullet admite hasta 36 caracteres: si te pasás, acortala.",
+                    "Elegí hasta 3 etiquetas por banner.",
+                    "Para saber si está publicado, mirá el botón: si dice Despublicar, ya está en tu web."]),
+            ]),
         ],
     ),
     dict(

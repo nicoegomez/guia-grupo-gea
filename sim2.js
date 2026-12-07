@@ -208,7 +208,7 @@
         { id: 1039, t: 'Bariloche invierno', c: 'Nora Acosta', ph: '+54 9 11 5550-0123', st: 3, org: 'Telefónico', adv: 'Marcos Ibáñez', val: 'USD 2.100' }
       ],
       o: { q: '', pc: false, typ: -1, title: '', dest: '', pax: '', val: '', org: -1, adv: '' },
-      note: { txt: '' }, notes: [],
+      note: { txt: '' }, notes: [], tasks: [], tk: { t: '', d: '', when: 0 }, asg: false,
       clients: CLIENTS0.slice(), cl: { n: '', a: '', p: '', e: '' },
       itins: [
         { n: 'Familia Acosta x2 Salta', c: 'Nora Acosta', a: '11/10/2026', b: '16/10/2026', p: 2, s: 'Finalizado' },
@@ -249,6 +249,10 @@
       return cmodal('Cambiar la etapa de #' + S.opps[S.cur].id, '<p class="ht">Etapa actual: ' + CST[S.opps[S.cur].st] + '. Solo se listan las transiciones permitidas (no se puede volver a Nuevo ni a Gestión IA).</p>' +
         list.map(function (l, i) { return '<div class="rad' + (S.stg === i ? ' on' : '') + '" data-b="stg' + i + '"><i></i><div><b>' + l[0] + '</b><small>' + l[1] + '</small></div></div>'; }).join('') +
         '<div class="rowb"><span class="btn' + (S.stg === 0 ? '' : ' dis') + '" data-b="stgsave">Guardar cambio</span><span class="btn out">Cancelar</span></div>');
+    }
+    if (o === 'newtask') {
+      var wh = ['Hoy', 'Mañana', 'En una semana', 'Elegir fecha…'].map(function (w, i) { return '<span class="pl' + (S.tk.when === i ? ' on' : '') + '" data-b="tw' + i + '">' + w + '</span>'; }).join('');
+      return cmodal('Nueva tarea en #' + S.opps[S.cur].id, inp(S, 'tk.t', 'tk.t', 'Título * (Ej: Llamar para confirmar seña)', 'full') + '<span class="lb">Descripción (opcional)</span><div class="fk ta">Contexto para quien la tome…</div><span class="lb">Vencimiento (sin fecha = nunca vence)</span><div class="pills">' + wh + '</div><div class="g2"><div class="fk">07/12/2026</div><div class="fk">18:00</div></div><small class="ht">Los atajos proponen una hora por defecto, ajustable.</small><span class="lb">Responsable *</span><div class="sel"><span class="v">' + (esc(S.opps[S.cur].adv) || 'sin asignar') + ' — asesor de la oportunidad (por defecto)</span><i>⌄</i></div><small class="ht">Por defecto es el asesor de la oportunidad. Podés asignarla a otro usuario de la agencia.</small><div class="rowb r"><span class="btn out">Cancelar</span><span class="btn' + (S.tk.t ? '' : ' dis') + '" data-b="savetask">Guardar</span></div>');
     }
     if (o === 'newcl') {
       return cmodal('Nuevo cliente', inp(S, 'cl.n', 'cl.n', 'Nombre *', 'full') + inp(S, 'cl.a', 'cl.a', 'Apellido *', 'full') + inp(S, 'cl.p', 'cl.p', 'Número de teléfono *', 'full') + inp(S, 'cl.e', 'cl.e', 'Email', 'full') +
@@ -307,17 +311,19 @@
         var o = S.opps[S.cur];
         var stp = CST.map(function (n, i) { return '<span class="ps' + (i < o.st ? ' done' : i === o.st ? ' now' : '') + '">' + (i < o.st ? '✓ ' : i === o.st ? '● ' : '') + n + '</span>'; }).join('');
         var kv = function (k, v) { return '<div><span>' + k + '</span><b>' + (esc(v) || '—') + '</b></div>'; };
-        var tabs = ['Conversaciones', 'Historia', 'Tareas', 'Documentos', 'Notas'];
+        var tabs = ['Conversaciones <i class="cnt">1</i>', 'Historia', 'Tareas', 'Documentos', 'Notas'];
         var body = '';
         if (S.tab === 0) body = '<div class="cvrow"><div><b>whatsapp · ' + o.ph + '</b><small>Iniciada hace 1 hora · último mensaje hace 1 hora</small><div class="xchips">' + (o.adv ? '' : '<span class="xchip r">• Pendiente de asignación</span>') + '<span class="xchip o">◔ ventana abierta</span></div></div><span class="btn out sm">Mover</span><span class="btn sm" data-b="openchat">Abrir Chat</span></div>';
-        else if (S.tab === 2) body = '<div class="tkh"><div><b class="h4">Tareas de la oportunidad</b><small>El compromiso explícito, con responsable y vencimiento.</small></div><span class="btn sm" data-b="newtask">+ Nueva Tarea</span></div><p class="ht c">Todavía no hay tareas para esta oportunidad.</p>';
+        else if (S.tab === 2) body = '<div class="tkh"><div><b class="h4">Tareas de la oportunidad</b><small>El compromiso explícito, con responsable y vencimiento.</small></div><span class="btn sm" data-b="newtask">+ Nueva Tarea</span></div>' + (S.tasks.length ? S.tasks.map(function (k) { return '<div class="note new"><b>' + esc(k.t) + '</b><small>Vence ' + k.d + ' · ' + esc(S.opps[S.cur].adv || 'sin asignar') + '</small></div>'; }).join('') : '<p class="ht c">Todavía no hay tareas para esta oportunidad.</p>');
+        else if (S.tab === 1) body = '<div class="pills"><span class="pl on">Conversaciones</span><span class="pl">Notas</span><span class="pl">Acciones</span><span class="pl">Todos</span></div><div class="cvrow"><div><small>Conversación · hoy 11:11</small><b>whatsapp</b><small>Gracias por contactarnos. Vamos a derivar tu consulta a uno de nuestros asesores para que continúe con el proceso…</small><div class="xchips"><span class="xchip">Asignada</span><span class="xchip o">◔ ventana abierta</span></div></div><span class="btn out sm">Abrir</span></div>';
+        else if (S.tab === 3) body = '<div class="tkh"><small>Archivos sueltos asociados a esta oportunidad: presupuestos, pasaportes escaneados, cualquier comprobante.</small><span class="btn sm">+ Subir Documento</span></div><p class="ht c">Todavía no hay documentos para esta oportunidad.</p>';
         else if (S.tab === 4) {
           var nl = S.notes.map(function (n) { return '<div class="note new"><b>' + esc(n.t) + '</b><small>' + esc(n.b) + '</small></div>'; }).join('');
           body = '<span class="lb">Nueva nota</span><textarea data-t="note.txt" readonly tabindex="-1" placeholder="Escribí lo que hay que recordar de esta oportunidad...">' + esc(S.note.txt) + '</textarea><small class="ht">Si escribís más de una línea, la primera se guarda como título y el resto como cuerpo de la nota.</small>' +
             '<div class="rowb r"><span class="btn' + (S.note.txt ? '' : ' dis') + '" data-b="savenote">Guardar Nota</span></div>' + (nl || '<p class="ht c">Todavía no hay notas para esta oportunidad.</p>');
         } else body = '<p class="ht c">—</p>';
-        var page = '<div class="crumb">‹ Oportunidades</div><div class="ttl"><h2>' + esc(o.t) + ' <i class="idc">#' + o.id + '</i> ' + cpill(o.st) + '</h2><div class="acts"><span class="btn out sm">Reasignar Asesor</span><span class="btn sm" data-b="chst">Cambiar Etapa</span></div></div>' +
-          '<div class="pst">' + stp + '</div><div class="strip">' + kv('Cliente', o.c === 'Sin identificar' ? o.ph : o.c) + kv('Tipo', 'Venta') + kv('Canal de origen', o.org) + kv('Valor estimado', o.val) + kv('Asesor', o.adv || 'sin asignar') + kv('Conversaciones', '1') + '</div>' +
+        var page = '<div class="crumb">‹ Oportunidades</div><div class="ttl"><h2>' + esc(o.t) + ' <i class="idc">#' + o.id + '</i> ' + cpill(o.st) + '</h2><div class="acts"><span class="btn out sm" data-b="reasg">Reasignar Asesor</span><span class="btn sm" data-b="chst">Cambiar Etapa</span></div></div>' +
+          (S.asg ? '<div class="dd asg"><div class="opt">ASIGNAR A</div><div class="opt">sin asignar</div><div class="opt" data-b="asg0">Marcos Ibáñez</div><div class="opt">Julia Sosa</div></div>' : '') + '<div class="pst">' + stp + '</div><div class="strip">' + kv('Cliente', o.c === 'Sin identificar' ? o.ph : o.c) + kv('Tipo', 'Venta') + kv('Canal de origen', o.org) + kv('Destino / fechas', 'Otros · a definir') + kv('Pasajeros', '') + kv('Valor estimado', o.val) + kv('Asesor', o.adv || 'sin asignar') + kv('Creada', '07/12/26 11:10 h') + kv('Conversaciones', '1') + '</div>' +
           '<div class="pills ptabs">' + tabs.map(function (n, i) { return '<span class="pl' + (S.tab === i ? ' on' : '') + '" data-b="tab' + i + '">' + n + '</span>'; }).join('') + '</div>' +
           '<div class="two"><div class="fl">' + body + '</div><div class="side-cl"><b>Cliente</b><div class="kvs"><span>Nombre</span><b>' + esc(o.c) + '</b><span>Teléfono</span><b>' + o.ph + '</b><span>Email</span><b>—</b><span>Asesor dueño</span><b>' + (esc(o.adv) || 'sin asignar') + '</b><span>Opt-in WhatsApp</span><b>—</b><span>Oportunidades abiertas</span><b>1</b><span>Viajes cerrados</span><b>0</b></div></div></div>';
         return wm(S, page);
@@ -408,7 +414,10 @@
         { say: '<b>Perdido</b> pide un motivo obligatorio. <b>Descartado</b> (spam, pruebas, duplicados) saca la oportunidad de las métricas.', acts: [M('[data-b=stg1]'), W(1000), M('[data-b=stg2]'), W(1000)] },
         { say: 'Elegí <b>En proceso</b> y tocá Guardar cambio.', acts: [M('[data-b=stg0]'), C, F(function (S) { S.stg = 0; }), M('[data-b=stgsave]'), C, F(function (S) { S.opps[S.cur].st = 2; S.md = ''; })] },
         { say: 'En <b>Notas</b> dejá lo que hay que recordar: la primera línea queda como título.', acts: [M('[data-b=tab4]'), C, F(function (S) { S.tab = 4; }), M('[data-t="note.txt"]'), C, T('note.txt', 'Pidió cotización con vuelos\nQuiere salir en la segunda quincena de enero'), M('[data-b=savenote]'), C, F(function (S) { var l = S.note.txt.split('\n'); S.notes.unshift({ t: l[0], b: l.slice(1).join(' ') }); S.note.txt = ''; })] },
-        { say: 'En <b>Tareas</b> cargás el compromiso con responsable y vencimiento; todas juntas están en <b>Mis tareas</b>.', acts: [M('[data-b=tab2]'), C, F(function (S) { S.tab = 2; }), W(800), M('[data-n=tasks]'), C, F(function (S) { S.screen = 'tasks'; })] }
+        { say: 'Con <b>Reasignar Asesor</b> elegís a quién pasa la oportunidad; <b>sin asignar</b> la deja libre para que la tome otro.', acts: [M('[data-b=reasg]'), C, F(function (S) { S.asg = true; }), W(1400), F(function (S) { S.asg = false; })] },
+        { say: 'En <b>Tareas</b> tocá <b>Nueva Tarea</b>: título, vencimiento (Hoy, Mañana, En una semana) y responsable.', acts: [M('[data-b=tab2]'), C, F(function (S) { S.tab = 2; }), M('[data-b=newtask]'), C, F(function (S) { S.md = 'newtask'; }), M('[data-t="tk.t"]'), C, T('tk.t', 'Llamar para confirmar seña'), M('[data-b=tw1]'), C, F(function (S) { S.tk.when = 1; })] },
+        { say: 'Guardá: la tarea queda con el asesor como responsable. Todas juntas están en <b>Mis tareas</b>.', acts: [M('[data-b=savetask]'), C, F(function (S) { S.tasks.push({ t: S.tk.t, d: '08/12/2026' }); S.md = ''; }), W(900), M('[data-n=tasks]'), C, F(function (S) { S.screen = 'tasks'; })] },
+        { say: 'En <b>Historia</b> ves todo lo que pasó, y en <b>Documentos</b> subís presupuestos, pasaportes o comprobantes.', acts: [M('[data-n=opps]'), C, F(function (S) { S.screen = 'opp'; S.tab = 1; }), W(1000), M('[data-b=tab3]'), C, F(function (S) { S.tab = 3; })] }
       ] },
       { id: 'conv', title: 'Conversaciones', steps: [
         { say: 'En <b>Conversaciones</b> chateás con tus clientes por WhatsApp. Las tarjetas muestran lo pendiente.', acts: [M('[data-n=conv]'), C, F(function (S) { S.screen = 'conv'; }), M('[data-k=unas]'), W(700), M('[data-k=exp]')] },
