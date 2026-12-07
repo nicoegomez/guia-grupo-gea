@@ -50,8 +50,8 @@
       ],
       c: { n: '', d: '', o: '', on: false },
       cat: '', tpl: -1, grad: 0,
-      b: { title: '', tg0: '', tg1: '', tg2: '', tbg: '#2554C7', tfg: '#FFFFFF', bl0: '', bl1: '', price: '', pdesc: '', detail: '', from: '03/12/2026', to: '', order: '', img: false, icons: [], icol: '#2554C7', fill: false },
-      nums: false, saved: false, published: false
+      b: { title: '', tg0: '', tg1: '', tg2: '', tbg: '#2554C7', tfg: '#FFFFFF', bl0: '', bl1: '', price: '', pdesc: '', detail: '', from: '03/12/2026', to: '', order: '', img: false, icons: [], icol: '#2554C7', fill: false, desc: '' },
+      nums: false, saved: false, published: false, cdone: false
     };
   }
 
@@ -65,13 +65,13 @@
     MENU.forEach(function (m) {
       h += '<div class="n-it' + (S.screen === m[0] ? ' on' : '') + '" data-n="' + m[0] + '"><span class="n-ico">' + NAVICO[m[2]] + '</span><span class="n-l">' + m[1] + '</span>' + (m[3] ? '<span class="n-ar">›</span>' : (S.screen === m[0] ? '<span class="n-dot"></span>' : '')) + '</div>';
     });
-    var inSite = S.screen === 'cats' || S.screen === 'create' || S.screen === 'preview';
+    var inSite = S.screen === 'cats' || S.screen === 'create' || S.screen === 'content';
     h += '<div class="n-it' + (S.sitio ? ' open' : '') + (inSite && !S.sitio ? ' on' : '') + '" data-n="sitio"><span class="n-ico">' + NAVICO.web + '</span><span class="n-l">Sitio Web</span><span class="n-ar">' + (S.sitio ? '⌄' : '›') + '</span></div>';
     if (S.sitio) {
       h += '<div class="n-sub">' +
         '<div class="n-s">Secciones</div>' +
         '<div class="n-s' + (S.screen === 'cats' ? ' on' : '') + '" data-n="cats">Categorías</div>' +
-        '<div class="n-s' + (S.screen === 'create' || S.screen === 'preview' ? ' on' : '') + '" data-n="create"><span>Editor de banners</span><i class="n-new">NUEVO</i></div>' +
+        '<div class="n-s' + (S.screen === 'create' || S.screen === 'content' ? ' on' : '') + '" data-n="create"><span>Editor de banners</span><i class="n-new">NUEVO</i></div>' +
         '<div class="n-s">Listado de banners</div><div class="n-s">Menú</div><div class="n-s">Fee de aéreos</div></div>';
     }
     h += '<div class="n-it" data-n="x9"><span class="n-ico">' + NAVICO.chat + '</span><span class="n-l">Consultas</span></div></div>';
@@ -162,12 +162,21 @@
         '<div class="pcol"><h3>Previsualización de la plantilla</h3><div class="pv-host">' + (S.tpl >= 0 ? pv(S) : '<p class="ht c">Elegí una plantilla para ver la vista previa.</p>') + '</div></div></section>' +
         '<div class="foot"><span class="btn' + (ready ? '' : ' dis') + '" data-b="save">Guardar publicación y continuar →</span><small class="ht">' + (ready ? 'Todo listo para guardar.' : 'Para continuar es obligatorio seleccionar la categoría, elegir una plantilla y cargar la imagen principal.') + '</small></div>';
     },
-    preview: function (S) {
-      var pub = S.published;
-      return '<div class="ttl"><div><h2 class="t2">Vista previa del banner y contenidos</h2><p class="sub s0">Revisá cómo se verá la publicación antes de publicarla.</p></div><div class="acts">' +
-        (pub ? '<span class="btn red">Despublicar</span>' : '<span class="btn" data-b="pub">Publicar</span>') + '<span class="btn out">Nuevo banner</span><span class="btn out">← Volver</span></div></div>' +
-        '<div class="two2"><div class="card pvcard"><h3 class="bt">' + (esc(S.b.title) || 'Banner') + '</h3><div class="pv-host">' + pv(S) + '</div></div>' +
-        '<div class="card gr"><div class="gh"><b>Comunicate con nosotros</b></div><div class="gb"><span class="mini">Enviar un correo</span><span class="mini g">Contactar por WhatsApp</span></div></div></div>';
+    content: function (S) {
+      var pub = S.published, tabs = ['Descripción', 'Imágenes', '1. Itinerario', '2. Incluye', '3. No Incluye', '4. Hoteles', '5. Tarifas', '6. Salidas', '7. Detalles', 'Íconos de detalle'];
+      var list = tabs.map(function (t, i) { return '<div class="ctab' + (i === 0 ? ' on' : '') + (i < 2 || i === 9 ? ' fx' : '') + '"><span>' + (i < 2 || i === 9 ? '🔒 ' : '⋮⋮ ') + t + '</span>' + (i < 2 || i === 9 ? '<em>Fija</em>' : '<em>↑ ↓</em>') + '</div>'; }).join('');
+      var chips = tabs.map(function (t) { return '<span class="cchip">' + t.replace(/^\d\. /, '') + '</span>'; }).join('');
+      return '<div class="ttl"><div><h2 class="t2">Contenido detallado de la publicación</h2><p class="sub s0">Completá las distintas pestañas con texto enriquecido, imágenes y el orden que tendrá la publicación.</p></div>' +
+        '<div class="acts"><span class="btn">Nuevo banner</span><span class="btn out">← Volver a la publicación</span></div></div>' +
+        '<div class="cchips">' + chips + '</div>' +
+        '<div class="cwiz"><div class="card ctabs"><h3>Pestañas de contenido</h3><p class="ht">Arrastrá las pestañas o usá las flechas para modificar su orden.</p>' + list +
+        '<span class="btn' + (S.cdone ? '' : '') + '" data-b="csave">Guardar contenido</span><span class="btn out">Previsualizar</span>' +
+        (pub ? '<span class="btn red">Despublicar</span>' : '<span class="btn" data-b="pub">Publicar</span>') +
+        (S.cdone ? '<div class="okmsg">Contenido guardado correctamente. Ya podés previsualizar o publicar.</div>' : '') + '</div>' +
+        '<div class="card"><h3>Descripción</h3><p class="ht">Agregá la descripción general de la publicación.</p>' +
+        '<div class="rte"><div class="rtb"><span>Sans Serif ⌄</span><span>Normal ⌄</span><b>B</b><i>I</i><u>U</u><s>S</s></div>' +
+        '<textarea data-t="b.desc" readonly tabindex="-1" placeholder="Escribí acá la descripción">' + esc(S.b.desc) + '</textarea></div>' +
+        '<div class="rtn"><span class="btn">Siguiente →</span><span class="btn out dis">← Anterior</span></div></div></div>';
     }
   };
 
@@ -198,8 +207,10 @@
       { say: 'Si querés, sumá un <b>degradé oscuro</b> sobre la imagen.', acts: [M('[data-b=gr1]'), C, F(function (S) { S.grad = 1; }), F(function (S) { S.nums = true; }), W(2200), F(function (S) { S.nums = false; })] }
     ] },
     { id: 'publicar', title: 'Publicar', steps: [
-      { say: 'Tocá <b>Guardar publicación y continuar</b>.', acts: [M('[data-b=save]'), C, F(function (S) { S.screen = 'preview'; S.saved = true; S.toast = 'Publicación guardada'; })] },
-      { say: 'Revisá la vista previa y tocá <b>Publicar</b>.', acts: [F(function (S) { S.toast = ''; }), M('[data-b=pub]'), C, F(function (S) { S.published = true; S.toast = 'Banner publicado'; })] }
+      { say: 'Tocá <b>Guardar publicación y continuar</b>.', acts: [M('[data-b=save]'), C, F(function (S) { S.screen = 'content'; S.saved = true; S.toast = ''; })] },
+      { say: 'En <b>Descripción</b> escribí el texto general de la publicación.', acts: [M('[data-t="b.desc"]'), C, T('b.desc', 'Hotel 4★ frente al lago, con desayuno, traslados y excursiones incluidas.')] },
+      { say: 'Tocá <b>Guardar contenido</b>. Si falta algo, la intranet te lo avisa.', acts: [M('[data-b=csave]'), C, F(function (S) { S.cdone = true; })] },
+      { say: 'Tocá <b>Publicar</b>: el botón pasa a <b>Despublicar</b> y tu banner ya está en la web.', acts: [M('[data-b=pub]'), C, F(function (S) { S.published = true; S.toast = 'Banner publicado'; })] }
     ] }
   ];
 

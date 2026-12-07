@@ -22,6 +22,7 @@ GUIDES = [
         topics=[
             dict(id="categorias", title="Cargar categorías", steps=[
                 S("Primero las categorías", [
+                    "Entrá a Sitio Web > Categorías.",
                     "Ordenan dónde se muestra cada banner en tu web.",
                     "Cargalas antes de empezar con los banners.",
                     "Por cada banner definís: destino o paquete, descripción, categoría, orden, fecha de inicio y de fin."], "ban-06"),
@@ -31,7 +32,7 @@ GUIDES = [
             ]),
             dict(id="nuevo", title="Crear un banner", steps=[
                 S("Entrá a Nuevo banner", [
-                    "En el menú lateral: Banners > Nuevo banner.",
+                    "En el menú lateral: Sitio Web > Editor de banners.",
                     "Elegí una categoría ya cargada y avanzá a la carga de datos."], "ban-09"),
                 S("Elegí la plantilla", [
                     "Hay tres estilos: ficha clásica, vertical inmersivo y horizontal promocional.",
@@ -40,8 +41,8 @@ GUIDES = [
             dict(id="armar", title="Armar el banner", steps=[
                 S("Cargá los datos", [
                     "Escribí el título de tu paquete.",
-                    "Completá los tags (podés ocultar los que no quieras) y elegí sus colores.",
-                    "Agregá los bullets de beneficios: son obligatorios.",
+                    "Completá hasta 3 tags (podés ocultar los que no quieras) y elegí sus colores.",
+                    "Agregá los bullets de beneficios: son obligatorios y tienen un máximo de 36 caracteres; si te pasás, se cortan en el banner.",
                     "Indicá precio y detalle, la vigencia y el orden (el 1 se muestra primero)."], "ban-12"),
                 S("Mirá cómo queda", [
                     "A medida que cargás, la vista previa muestra el diseño final.",
@@ -54,10 +55,17 @@ GUIDES = [
                     "Íconos con relleno, si los querés más marcados.",
                     "Degradé oscuro sobre la imagen: usalo para resaltar la información."], "ban-15"),
             ]),
-            dict(id="publicar", title="Publicar", steps=[
-                S("Guardá y publicá", [
-                    "Guardá todo con el botón verde Guardar publicación.",
-                    "Después tocá Publicar: ¡tu banner ya está en tu web!"], "ban-16"),
+            dict(id="publicar", title="Guardar y publicar", steps=[
+                S("Guardá y seguí", [
+                    "Tocá Guardar publicación y continuar.",
+                    "La intranet te lleva al contenido detallado de la publicación."], "ban-16"),
+                S("Completá el contenido", [
+                    "En la pestaña Descripción escribí el texto general: se puede dar formato (negrita, listas, enlaces).",
+                    "Las demás pestañas (Imágenes, Itinerario, Incluye, No incluye, Hoteles, Tarifas, Salidas y Detalles) son opcionales: completá las que tengas.",
+                    "Tocá Guardar contenido: vas a ver un aviso verde de que se guardó."]),
+                S("Publicá", [
+                    "Tocá Publicar: el botón pasa a Despublicar y tu banner ya está en tu web.",
+                    "Para sacarlo de la web, tocá Despublicar."]),
             ]),
         ],
     ),
