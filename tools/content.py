@@ -144,6 +144,46 @@ GUIDES = [
                     "Previsualizá tu página para revisar que esté todo como lo armaste.",
                     "¡Publicala y listo, ya queda activa!"], "tpl-23"),
             ]),
+            dict(id="secciones", title="Secciones propias", steps=[
+                S("Entrá a Secciones", [
+                    "En el menú lateral: Sitio Web > Secciones.",
+                    "Hay dos pestañas: Secciones Propias y Secciones Landing.",
+                    "En la lista ves cada sección con su descripción, fechas de inicio y fin, ícono y tipo."]),
+                S("Creá una sección propia", [
+                    "Tocá Crear sección propia.",
+                    "Elegí el Tipo de sección: Contenido HTML, Contenido URL o Contenido BANNER.",
+                    "Escribí la descripción y las fechas Desde y Hasta.",
+                    "Elegí un ícono de la lista (con otro clic lo sacás) y tocá Guardar."]),
+            ]),
+            dict(id="menu", title="Menú de tu web", steps=[
+                S("Qué es", [
+                    "En Sitio Web > Menú ves las secciones que forman el menú de tu web, con su orden.",
+                    "Cada fila indica si es Interna, si es Default y si está Activa."]),
+                S("Sumá una sección", [
+                    "En la barra de arriba elegí la sección, escribí el orden y tildá Interna o Activo según corresponda.",
+                    "Tocá el botón azul de guardar. Con el lápiz editás una fila y con el tacho la sacás."]),
+            ]),
+            dict(id="fee", title="Fee de aéreos", steps=[
+                S("Mirá tus reglas", [
+                    "En Sitio Web > Fee de aéreos ves las reglas que ya tenés.",
+                    "Arriba aparece el proveedor (BSP) y el tipo de cambio del día.",
+                    "Cada regla muestra tipo de vuelo, cabina, mínimo y máximo en USD y en ARS, y el porcentaje."]),
+                S("Creá una regla", [
+                    "Tocá Crear regla.",
+                    "Elegí el Tipo de vuelo (Nacional o Internacional) y, si querés, la cabina: Económica, Económica Premium, Ejecutiva o Primera Clase.",
+                    "Completá mínimo y máximo en USD si las necesitás, y el porcentaje (obligatorio).",
+                    "Tocá Crear."]),
+            ]),
+            dict(id="medicion", title="Medición de visitas", steps=[
+                S("Para qué sirve", [
+                    "En Sitio Web > Configuración de métricas conectás las herramientas que miden qué hacen los visitantes de tu web.",
+                    "Solo cargás identificadores: el sistema inserta el código en todas las páginas.",
+                    "Lo recomendado es cargar Google Tag Manager y, en las otras dos herramientas, elegir «A través de GTM»."]),
+                S("Evitá contar dos veces", [
+                    "Usá una sola vía por herramienta: si cargás Analytics o el Píxel directo y además existe la misma etiqueta dentro de GTM, cada visita se cuenta dos veces.",
+                    "En GTM va solo el ID (empieza con GTM-), no el bloque de código completo.",
+                    "En Analytics 4 va el ID de medición (empieza con G-), no el ID de propiedad ni un código UA-."]),
+            ]),
         ],
     ),
     dict(
@@ -247,9 +287,11 @@ GUIDES = [
                     "Nombre, apellido y teléfono son obligatorios; el email es opcional.",
                     "Hacé clic en Crear."], "crm-19"),
                 S("La ficha del cliente", [
-                    "Arriba ves documento, email y celular.",
-                    "Con el + lo sumás a uno o más grupos.",
-                    "En las pestañas cargás pasaportes, visas, membresías, documentos, familiares y notas."], "crm-20"),
+                    "Se abre con el ojito de la lista. Arriba ves documento, email y celular.",
+                    "Tildando IA desactivada, apagás la IA para ese cliente; en Desactivada hasta indicás hasta qué fecha.",
+                    "Con el + de Grupos lo sumás a uno o más grupos.",
+                    "Información básica reúne identificación, contacto, domicilio y hobbies.",
+                    "Las otras pestañas son Información comercial, Pasaportes, Visas, Membresías, Oportunidades, Documentos, Personas asociadas, Notas y Campañas."], "crm-20"),
             ]),
             dict(id="itin", title="Itinerarios", steps=[
                 S("El listado", [

@@ -183,7 +183,7 @@
     cfg: X.NAVICO.gear
   };
   var CNAV = [['opps', 'Oportunidades'], ['tasks', 'Mis tareas'], ['conv', 'Conversaciones'], ['clients', 'Clientes'], ['itins', 'Itinerarios'], ['groups', 'Grupos'], ['camps', 'Campañas'], ['cfg', 'Configuración']];
-  var CGRP = { opps: ['opps', 'newopp', 'opp'], camps: ['camps', 'newcamp'] };
+  var CGRP = { opps: ['opps', 'newopp', 'opp'], camps: ['camps', 'newcamp'], clients: ['clients', 'client'] };
   var CST = ['Nuevo', 'Gestión IA', 'En proceso', 'Cotizado', 'Ganado'];
   var CLIENTS0 = [
     { id: 2004, n: 'Lucía Ferrer', p: '+54 9 11 5550-0188', e: 'lucia.ferrer@ejemplo.com', c: 1 },
@@ -209,7 +209,7 @@
       ],
       o: { q: '', pc: false, typ: -1, title: '', dest: '', pax: '', val: '', org: -1, adv: '' },
       note: { txt: '' }, notes: [], tasks: [], tk: { t: '', d: '', when: 0 }, asg: false,
-      clients: CLIENTS0.slice(), cl: { n: '', a: '', p: '', e: '' },
+      cl2: 0, cltab: 0, iaoff: false, clients: CLIENTS0.slice(), cl: { n: '', a: '', p: '', e: '' },
       itins: [
         { n: 'Familia Acosta x2 Salta', c: 'Nora Acosta', a: '11/10/2026', b: '16/10/2026', p: 2, s: 'Finalizado' },
         { n: 'Tomás Rey x1 Mendoza', c: 'Tomás Rey', a: '03/09/2026', b: '08/09/2026', p: 1, s: 'Finalizado' }
@@ -351,11 +351,32 @@
       },
       clients: function (S) {
         var rows = S.clients.map(function (c, i) {
-          return '<tr class="' + (S.hl === i ? 'new' : '') + '"><td>' + c.id + '</td><td><b>' + esc(c.n) + '</b></td><td>' + c.p + '</td><td>' + (esc(c.e) || '') + '</td><td>' + c.c + '</td><td class="act"><i class="g"></i><i class="b"></i></td></tr>';
+          return '<tr class="' + (S.hl === i ? 'new' : '') + '"><td>' + c.id + '</td><td><b>' + esc(c.n) + '</b></td><td>' + c.p + '</td><td>' + (esc(c.e) || '') + '</td><td>' + c.c + '</td><td class="act"><i class="g" data-b="seec' + i + '"></i><i class="b"></i></td></tr>';
         }).join('');
         return wm(S, ctt('Clientes', '<span class="btn" data-b="newcl">+ Nuevo Cliente</span>') +
           '<div class="bar">' + fk('Nombre y Apellido') + fk('Número de teléfono') + fk('Email') + '<i class="ib" data-b="imp">⇪</i><i class="ib">⇩</i></div>' +
           '<div class="tbw"><table class="tb"><thead><tr><th>ID</th><th>Nombre y apellido</th><th>Número de teléfono</th><th>Email</th><th>Conversaciones</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>');
+      },
+      client: function (S) {
+        var c = S.clients[S.cl2], tabs = ['Información básica', 'Información comercial', 'Pasaportes', 'Visas', 'Membresías', 'Oportunidades', 'Documentos', 'Personas asociadas', 'Notas', 'Campañas'];
+        var parts = c.n.split(' '), nm = parts[0], ap = parts.slice(1).join(' ') || '-';
+        function row(l, v) { return '<div class="kv"><span>' + l + '</span><b>' + (v ? esc(v) : '-') + '</b></div>'; }
+        function sec(t, rows) { return '<div class="cfgb"><b class="mt">' + t + '</b>' + rows + '</div>'; }
+        var body;
+        if (S.cltab === 0) {
+          body = sec('Identificación', row('Nombre/s', nm) + row('Apellido/s', ap) + row('Documento de Identidad', '') + row('Número de trámite', '') + row('Nacionalidad/es', '') + row('Fecha de nacimiento', '') + row('Categoría de cliente', 'Sin categoría')) +
+            sec('Contacto', row('Correo electrónico', c.e) + row('Celular', c.p) + row('Teléfono', '')) +
+            sec('Domicilio', row('Dirección', '') + row('Piso', '') + row('Departamento', '') + row('Ciudad', '') + row('Código postal', '') + row('País', '') + row('Provincia', '')) +
+            sec('Hobbies', row('Hobbies', ''));
+        } else {
+          body = '<div class="xempty"><b>' + tabs[S.cltab] + '</b><small>Todavía no hay datos cargados.</small></div>';
+        }
+        return '<span class="xlk" data-b="backcl">‹ Cliente</span>' + ctt('Cliente #' + c.id) +
+          '<div class="cvh"><div class="avt">' + esc(nm.charAt(0)) + '</div><div><b class="big">' + esc(c.n) + '</b>' +
+          row('Documento de Identidad', '') + row('Correo electrónico', c.e) + row('Celular', c.p) +
+          '<div class="kv"><span>IA desactivada</span><i class="cbx' + (S.iaoff ? ' on' : '') + '" data-b="iaoff"></i></div>' +
+          '<div class="kv"><span>Desactivada hasta</span><div class="fk">DD/MM/AAAA</div></div></div><span class="xlk grp">Grupos +</span></div>' +
+          '<div class="pills ptabs">' + tabs.map(function (n, i) { return '<span class="pl' + (S.cltab === i ? ' on' : '') + '" data-b="clt' + i + '">' + n + '</span>'; }).join('') + '</div>' + body;
       },
       itins: function (S) {
         var rows = S.itins.map(function (t, i) {
@@ -434,7 +455,9 @@
       { id: 'clientes', title: 'Clientes', steps: [
         { say: 'En <b>Clientes</b> están todos tus contactos. Filtrá, importá o exportá la lista.', acts: [M('[data-n=clients]'), C, F(function (S) { S.screen = 'clients'; }), W(500), M('[data-b=imp]')] },
         { say: 'Tocá <b>Nuevo Cliente</b> y completá nombre, apellido y teléfono (obligatorios).', acts: [M('[data-b=newcl]'), C, F(function (S) { S.md = 'newcl'; }), M('[data-t="cl.n"]'), C, T('cl.n', 'Martín'), M('[data-t="cl.a"]'), C, T('cl.a', 'Salas'), M('[data-t="cl.p"]'), C, T('cl.p', '+54 9 11 5550-0199'), M('[data-t="cl.e"]'), C, T('cl.e', 'martin.salas@ejemplo.com')] },
-        { say: 'Tocá <b>Crear</b>: el cliente ya está en tu base.', acts: [M('[data-b=createcl]'), C, F(function (S) { S.clients.unshift({ id: 2005, n: S.cl.n + ' ' + S.cl.a, p: S.cl.p, e: S.cl.e, c: 0 }); S.md = ''; S.hl = 0; })] }
+        { say: 'Tocá <b>Crear</b>: el cliente ya está en tu base.', acts: [M('[data-b=createcl]'), C, F(function (S) { S.clients.unshift({ id: 2005, n: S.cl.n + ' ' + S.cl.a, p: S.cl.p, e: S.cl.e, c: 0 }); S.md = ''; S.hl = 0; })] },
+        { say: 'Con el <b>ojito</b> abrís la <b>ficha</b> del cliente: arriba están sus datos y el interruptor <b>IA desactivada</b>.', acts: [F(function (S) { S.hl = -1; }), M('[data-b=seec1]'), C, F(function (S) { S.cl2 = 1; S.cltab = 0; S.screen = 'client'; }), W(700), M('[data-b=iaoff]')] },
+        { say: 'Abajo, <b>Información básica</b>: identificación, contacto, domicilio y hobbies. Al lado tenés Pasaportes, Visas, Membresías, Oportunidades, Documentos, Notas y Campañas.', acts: [M('.cfgb'), W(1100), M('[data-b=clt2]'), C, F(function (S) { S.cltab = 2; })] }
       ] },
       { id: 'itinerarios', title: 'Itinerarios', steps: [
         { say: 'En <b>Itinerarios</b> armás el viaje de cada cliente y ves cómo avanza.', acts: [F(function (S) { S.hl = -1; }), M('[data-n=itins]'), C, F(function (S) { S.screen = 'itins'; })] },
