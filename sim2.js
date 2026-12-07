@@ -201,7 +201,7 @@
   ];
   function cidx(S, id) { for (var i = 0; i < S.opps.length; i++) if (S.opps[i].id === id) return i; return 0; }
   function cinit() {
-    return { cx: false, screen: 'dash', open: '', toast: '', dd: '', md: '', tab: 0, cur: 0, hl: -1, stg: -1, cvSel: 1, ctab: 0,
+    return { cx: false, screen: 'dash', open: '', toast: '', dd: '', md: '', tab: 0, cur: 0, hl: -1, stg: -1, sub: -1, cvSel: 1, ctab: 0,
       opps: [
         { id: 1042, t: 'Consulta 2026-12-07', c: 'Sin identificar', ph: '+54 9 11 5550-0142', st: 1, org: 'WhatsApp orgánico', adv: '', val: '' },
         { id: 1041, t: 'Cancún ene-2027, 2 adultos', c: 'Lucía Ferrer', ph: '+54 9 11 5550-0188', st: 2, org: 'WhatsApp orgánico', adv: 'Marcos Ibáñez', val: 'USD 3.400' },
@@ -245,10 +245,15 @@
   function cmodals(S) {
     var o = S.md;
     if (o === 'stage') {
-      var list = [['En proceso', 'Se está trabajando la oportunidad junto al cliente.'], ['Perdido', 'El cliente no va a comprar. Pide un motivo obligatorio.'], ['Descartado', 'No era una oportunidad real (spam, prueba, duplicado). Sale de las métricas.']];
-      return cmodal('Cambiar la etapa de #' + S.opps[S.cur].id, '<p class="ht">Etapa actual: ' + CST[S.opps[S.cur].st] + '. Solo se listan las transiciones permitidas (no se puede volver a Nuevo ni a Gestión IA).</p>' +
-        list.map(function (l, i) { return '<div class="rad' + (S.stg === i ? ' on' : '') + '" data-b="stg' + i + '"><i></i><div><b>' + l[0] + '</b><small>' + l[1] + '</small></div></div>'; }).join('') +
-        '<div class="rowb"><span class="btn' + (S.stg === 0 ? '' : ' dis') + '" data-b="stgsave">Guardar cambio</span><span class="btn out">Cancelar</span></div>');
+      var cur = S.opps[S.cur], lst = [['Cotizado', 'Ya enviaste la propuesta al cliente.'], ['Ganado', 'El cliente compró. Pide el sub-estado del viaje.'], ['Perdido', 'El cliente no compra. Pide el motivo de pérdida.']];
+      var extra = '';
+      if (S.stg === 1) extra = '<span class="lb">Sub-estado</span>' + ['Previaje', 'En viaje', 'Viaje finalizado'].map(function (n, i) { return '<span class="pl' + (S.sub === i ? ' on' : '') + '" data-b="sub' + i + '">' + n + '</span>'; }).join('');
+      if (S.stg === 2) extra = '<span class="lb">Motivo de pérdida *</span><div class="fk">Elegí un motivo de la lista…</div><span class="lb">Detalle</span><div class="fk ta">Contá qué pasó (opcional)…</div>';
+      var lab = S.stg === 1 ? 'Marcar Como Ganada' : S.stg === 2 ? 'Marcar Como Perdida' : 'Guardar cambio';
+      var ok = S.stg === 0 || (S.stg === 1 && S.sub > -1);
+      return cmodal('Cambiar la etapa de #' + cur.id, '<p class="ht">Etapa actual: ' + CST[cur.st] + '. Solo se listan las etapas a las que se puede pasar desde acá.</p>' +
+        lst.map(function (l, i) { return '<div class="rad' + (S.stg === i ? ' on' : '') + '" data-b="stg' + i + '"><i></i><div><b>' + l[0] + '</b><small>' + l[1] + '</small></div></div>'; }).join('') + extra +
+        '<div class="rowb"><span class="btn' + (ok ? '' : ' dis') + '" data-b="stgsave">' + lab + '</span><span class="btn out">Cancelar</span></div>');
     }
     if (o === 'newtask') {
       var wh = ['Hoy', 'Mañana', 'En una semana', 'Elegir fecha…'].map(function (w, i) { return '<span class="pl' + (S.tk.when === i ? ' on' : '') + '" data-b="tw' + i + '">' + w + '</span>'; }).join('');
@@ -410,9 +415,10 @@
         { say: 'Marcá el <b>canal de origen</b> y elegí el asesor responsable.', acts: [M('[data-b=org1]'), C, F(function (S) { S.o.org = 1; }), M('[data-b=adv]'), C, F(function (S) { S.dd = 'adv'; }), M('[data-b=adv0]'), C, F(function (S) { S.o.adv = 'Marcos Ibáñez'; S.dd = ''; })] },
         { say: 'Revisá el <b>Resumen</b> y tocá Crear oportunidad: entra en la etapa Nuevo.', acts: [M('.sumr'), W(900), M('[data-b=createopp]'), C, F(function (S) { S.opps.unshift({ id: 1043, t: S.o.title, c: 'Lucía Ferrer', ph: '+54 9 11 5550-0188', st: 0, org: 'Telefónico', adv: S.o.adv, val: 'USD ' + S.o.val }); S.hl = 0; S.screen = 'opps'; })] },
         { say: 'Abrí una oportunidad con el <b>ojito</b>: arriba ves en qué etapa está del pipeline.', acts: [F(function (S) { S.hl = -1; }), M('[data-b=see1]'), C, F(function (S) { S.cur = 1; S.tab = 0; S.screen = 'opp'; }), W(800), M('.pst')] },
-        { say: 'Con <b>Cambiar Etapa</b> solo ves las etapas permitidas: desde Gestión IA no se vuelve atrás.', acts: [M('[data-b=chst]'), C, F(function (S) { S.md = 'stage'; S.stg = -1; })] },
-        { say: '<b>Perdido</b> pide un motivo obligatorio. <b>Descartado</b> (spam, pruebas, duplicados) saca la oportunidad de las métricas.', acts: [M('[data-b=stg1]'), W(1000), M('[data-b=stg2]'), W(1000)] },
-        { say: 'Elegí <b>En proceso</b> y tocá Guardar cambio.', acts: [M('[data-b=stg0]'), C, F(function (S) { S.stg = 0; }), M('[data-b=stgsave]'), C, F(function (S) { S.opps[S.cur].st = 2; S.md = ''; })] },
+        { say: 'Con <b>Cambiar Etapa</b> ves solo las etapas a las que podés pasar. Desde En proceso: Cotizado, Ganado o Perdido.', acts: [M('[data-b=chst]'), C, F(function (S) { S.md = 'stage'; S.stg = -1; S.sub = -1; })] },
+        { say: '<b>Ganado</b> pide el sub-estado del viaje: Previaje, En viaje o Viaje finalizado.', acts: [M('[data-b=stg1]'), C, F(function (S) { S.stg = 1; }), W(900), M('[data-b=sub0]'), C, F(function (S) { S.sub = 0; })] },
+        { say: '<b>Perdido</b> pide un motivo de pérdida obligatorio y un detalle. Después se confirma con <b>Marcar Como Perdida</b>.', acts: [M('[data-b=stg2]'), C, F(function (S) { S.stg = 2; }), W(1400)] },
+        { say: 'Para esta oportunidad elegí <b>Cotizado</b> y tocá Guardar cambio.', acts: [M('[data-b=stg0]'), C, F(function (S) { S.stg = 0; }), M('[data-b=stgsave]'), C, F(function (S) { S.opps[S.cur].st = 3; S.md = ''; })] },
         { say: 'En <b>Notas</b> dejá lo que hay que recordar: la primera línea queda como título.', acts: [M('[data-b=tab4]'), C, F(function (S) { S.tab = 4; }), M('[data-t="note.txt"]'), C, T('note.txt', 'Pidió cotización con vuelos\nQuiere salir en la segunda quincena de enero'), M('[data-b=savenote]'), C, F(function (S) { var l = S.note.txt.split('\n'); S.notes.unshift({ t: l[0], b: l.slice(1).join(' ') }); S.note.txt = ''; })] },
         { say: 'Con <b>Reasignar Asesor</b> elegís a quién pasa la oportunidad; <b>sin asignar</b> la deja libre para que la tome otro.', acts: [M('[data-b=reasg]'), C, F(function (S) { S.asg = true; }), W(1400), F(function (S) { S.asg = false; })] },
         { say: 'En <b>Tareas</b> tocá <b>Nueva Tarea</b>: título, vencimiento (Hoy, Mañana, En una semana) y responsable.', acts: [M('[data-b=tab2]'), C, F(function (S) { S.tab = 2; }), M('[data-b=newtask]'), C, F(function (S) { S.md = 'newtask'; }), M('[data-t="tk.t"]'), C, T('tk.t', 'Llamar para confirmar seña'), M('[data-b=tw1]'), C, F(function (S) { S.tk.when = 1; })] },
