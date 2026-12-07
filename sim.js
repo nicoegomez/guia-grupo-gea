@@ -41,6 +41,24 @@
     chat: P('<path d="M4 4h16v12H9l-5 4z"/>')
   };
 
+  var PIN = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#2e9e5b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-10a6 6 0 0112 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>';
+  var FMTS = ['2-banner-ancho-total', 'banner-simple-ancho-total', 'carrusel-4-elementos', 'carrusel-3-elementos', 'galeria-ofertas', 'banner-hover-x4', 'video'];
+  var SECS = ['Brasil', 'Cruceros', 'Caribe', 'Deportes y Eventos', 'Salidas Grupales', 'Grupales Internacional', 'Europa', 'Estados Unidos'];
+  function locmodal(S) {
+    if (S.loc < 0) return '';
+    var rows = (S.lrows[S.loc] || []).map(function (r, i) {
+      return '<tr><td>' + (7 + i) + '</td><td>' + r[0] + '</td><td>' + r[1] + '</td><td><span class="tgl on"><i></i></span></td><td class="act"><i class="r"></i></td></tr>';
+    }).join('');
+    var okf = !!S.lf, oks = !!S.ls;
+    return '<div class="mdl"><div class="mbx"><b class="mt">' + esc(S.cats[S.loc].n) + '</b><i class="mx">×</i>' +
+      '<span class="lb">FORMATO (VER FORMATO) *</span><div class="sel" data-b="lfmt"><span class="' + (okf ? 'v' : '') + '">' + (S.lf || 'Seleccione un Formato') + '</span><i>⌄</i></div>' +
+      (S.ld === 'f' ? '<div class="dd">' + FMTS.map(function (f, i) { return '<div class="opt" data-b="lf' + i + '">' + f + '</div>'; }).join('') + '</div>' : '') +
+      '<span class="lb">SECCIÓN</span><div class="sel' + (okf ? '' : ' dis') + '" data-b="lsec"><span class="' + (oks ? 'v' : '') + '">' + (S.ls || 'Seleccione una Sección') + '</span><i>⌄</i></div>' +
+      (S.ld === 's' ? '<div class="dd">' + SECS.map(function (f, i) { return '<div class="opt" data-b="ls' + i + '">' + f + '</div>'; }).join('') + '</div>' : '') +
+      '<div class="tbw"><table class="tb"><thead><tr><th>ID</th><th>Formato</th><th>Sección</th><th>Visible en home</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="rowb"><span class="btn' + (okf && oks ? '' : ' dis') + '" data-b="lsave">Guardar</span><span class="btn out">Cancelar</span></div></div></div>';
+  }
+
   function initial() {
     return {
       screen: 'dash', menu: false, sitio: false, dd: false, toast: '', justAdded: false,
@@ -49,6 +67,7 @@
         { n: 'Playas soñadas', d: 'Caribe y Brasil', o: '4', on: true, df: true }
       ],
       c: { n: '', d: '', o: '', on: false },
+      loc: -1, lf: '', ls: '', ld: '', lrows: [],
       cat: '', tpl: -1, grad: 0,
       b: { title: '', tg0: '', tg1: '', tg2: '', tbg: '#2554C7', tfg: '#FFFFFF', bl0: '', bl1: '', price: '', pdesc: '', detail: '', from: '03/12/2026', to: '', order: '', img: false, icons: [], icol: '#2554C7', fill: false, desc: '' },
       nums: false, saved: false, published: false, cdone: false
@@ -121,9 +140,9 @@
       var rows = S.cats.map(function (c, i) {
         var last = i === S.cats.length - 1 && S.justAdded;
         return '<tr class="' + (last ? 'new' : '') + '"><td>' + (701 + i * 112) + '</td><td><b>' + esc(c.n) + '</b></td><td>' + esc(c.d || '—') + '</td><td>' + (c.on ? 'SI' : 'NO') + '</td><td>' + (c.df ? 'SI' : 'NO') + '</td><td>NO</td><td>' + esc(c.o) + '</td><td>' + (last ? '03-12-2026' : '13-06-2024') + '</td><td>—</td>' +
-          '<td class="act"><i class="g"></i><i class="b"></i><i class="r"></i></td></tr>';
+          '<td class="act"><i class="g pin" data-b="pin' + i + '" aria-hidden="true">' + PIN + '</i><span class="sl">Secciones Landing</span><i class="b"></i><i class="r"></i></td></tr>';
       }).join('');
-      return '<div class="ttl"><h2>Categoría</h2></div><div class="pills"><span class="pl on">Categoría</span><span class="pl">Desactivar categorías</span></div>' +
+      return locmodal(S) + '<div class="ttl"><h2>Categoría</h2></div><div class="pills"><span class="pl on">Categoría</span><span class="pl">Desactivar categorías</span></div>' +
         '<div class="bar">' + inp(S, 'c.n', 'c.n', 'Nombre', 'w2') + inp(S, 'c.d', 'c.d', 'Descripción', 'w3') + inp(S, 'c.o', 'c.o', 'Orden', 'w1') +
         '<span class="datebx">03/12/2026 <i>-</i> Fin</span>' + chkbox(S.c.on, 'active', 'activo') + chkbox(false, 'Es Default', 'x') + chkbox(false, 'Bloquear', 'y') +
         '<button class="round" data-b="savecat" tabindex="-1" aria-label="Guardar"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg></button></div>' +
@@ -191,7 +210,11 @@
     { id: 'categorias', title: 'Categorías', steps: [
       { say: 'En el menú entrá a <b>Sitio Web › Categorías</b>.', acts: [M('[data-n=sitio]'), C, F(function (S) { S.sitio = true; }), M('[data-n=cats]'), C, F(function (S) { S.screen = 'cats'; S.menu = false; })] },
       { say: 'Escribí el <b>nombre</b>, la descripción y el orden.', acts: [M('[data-t="c.n"]'), C, T('c.n', 'Escapadas de invierno'), M('[data-t="c.d"]'), C, T('c.d', 'Salidas de junio a agosto'), M('[data-t="c.o"]'), C, T('c.o', '6')] },
-      { say: 'Tildá <b>active</b> y tocá el botón azul de guardar.', acts: [M('[data-b=activo]'), C, F(function (S) { S.c.on = true; }), M('[data-b=savecat]'), C, F(function (S) { S.cats.push({ n: S.c.n, d: S.c.d, o: S.c.o, on: true, df: false }); S.justAdded = true; S.c = { n: '', d: '', o: '', on: false }; S.toast = 'Categoría guardada'; })] }
+      { say: 'Tildá <b>active</b> y tocá el botón azul de guardar.', acts: [M('[data-b=activo]'), C, F(function (S) { S.c.on = true; }), M('[data-b=savecat]'), C, F(function (S) { S.cats.push({ n: S.c.n, d: S.c.d, o: S.c.o, on: true, df: false }); S.justAdded = true; S.c = { n: '', d: '', o: '', on: false }; S.toast = 'Categoría guardada'; })] },
+      { say: 'Ahora <b>ubicá la categoría en tu web</b>: tocá el <b>pin verde</b> de su fila.', acts: [F(function (S) { S.toast = ''; S.justAdded = false; }), M('[data-b=pin2]'), C, F(function (S) { S.loc = 2; S.lf = ''; S.ls = ''; S.ld = ''; })] },
+      { say: 'Elegí el <b>formato</b> en que se muestra: carrusel de 4, galería de ofertas, video…', acts: [M('[data-b=lfmt]'), C, F(function (S) { S.ld = 'f'; }), M('[data-b=lf2]'), C, F(function (S) { S.lf = 'carrusel-4-elementos'; S.ld = ''; })] },
+      { say: 'Después elegí la <b>sección</b> de tu web donde va, y tocá <b>Guardar</b>.', acts: [M('[data-b=lsec]'), C, F(function (S) { S.ld = 's'; }), M('[data-b=ls6]'), C, F(function (S) { S.ls = 'Europa'; S.ld = ''; }), M('[data-b=lsave]'), C, F(function (S) { S.lrows[2] = (S.lrows[2] || []).concat([[S.lf, S.ls]]); S.lf = ''; S.ls = ''; })] },
+      { say: 'Queda en la lista con su formato y sección. Con el interruptor <b>Visible en home</b> elegís si aparece en el inicio. Cerrá con <b>Cancelar</b>.', acts: [M('.tgl'), W(1200), M('.mbx .btn.out'), C, F(function (S) { S.loc = -1; })] }
     ] },
     { id: 'nuevo', title: 'Nuevo banner', steps: [
       { say: 'Abrí <b>Editor de banners</b> desde Sitio Web.', acts: [F(function (S) { S.toast = ''; S.justAdded = false; }), M('[data-n=create]'), C, F(function (S) { S.screen = 'create'; S.menu = false; })] },

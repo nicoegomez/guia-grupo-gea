@@ -26,6 +26,11 @@ GUIDES = [
                     "Ordenan dónde se muestra cada banner en tu web.",
                     "Cargalas antes de empezar con los banners.",
                     "Por cada banner definís: destino o paquete, descripción, categoría, orden, fecha de inicio y de fin."], "ban-06"),
+                S("Ubicá la categoría en tu web", [
+                    "En la lista de categorías, tocá el pin verde de la fila: se abre una ventana con el nombre de la categoría.",
+                    "Elegí el Formato en que se muestra (es obligatorio) y después la Sección de tu web donde va.",
+                    "Tocá Guardar: la categoría queda en la lista de abajo, con su formato y su sección.",
+                    "Con el interruptor Visible en home elegís si aparece en el inicio."], "ban-18"),
                 S("Elegí los formatos", [
                     "Seleccioná los formatos que querés sumar a tu web.",
                     "Por defecto tenés: 2 banners ancho total, banner simple, carrusel de 4, carrusel de 3, galería de ofertas, banner hover x4 y video."], "ban-07"),
