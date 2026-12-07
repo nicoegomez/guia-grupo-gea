@@ -296,13 +296,17 @@ GUIDES = [
             dict(id="itin", title="Itinerarios", steps=[
                 S("El listado", [
                     "Creá uno con Nuevo itinerario y buscá por nombre, cliente o estado.",
-                    "Estados: Pendiente, Completo, Publicado o Finalizado."], "crm-22"),
+                    "Estados: Pendiente, Completo, Publicado o Finalizado.",
+                    "En cada fila: editar, ver (carga de vouchers), generar itinerario, descargar vouchers en PDF y eliminar; según el estado, algunos están deshabilitados."], "crm-22"),
                 S("Cargá tus vouchers", [
                     "Con Subir voucher cargás vuelos, traslados, hoteles y más, de distintos proveedores.",
                     "Sin voucher, sumá el servicio a mano con Crear servicio.",
-                    "Nada se guarda hasta que hacés clic en Guardar. Después, Continuar."], "crm-23"),
+                    "La IA completa los datos de cada voucher: revisá el mapeo antes de guardar.",
+                    "Nada se guarda hasta que hacés clic en Guardar. Después, Continuar.",
+                    "Si el itinerario está publicado, no se pueden editar servicios: despublicalo desde Generar."], "crm-23"),
                 S("Diseñalo y publicalo", [
                     "Elegí el color de marca y el diseño: Timeline, Timeline central, Mapa de ruta o Revista.",
+                    "Con Ordenar servicios acomodás el orden del viaje.",
                     "Hacé clic en Publicar y copiá el enlace."], "crm-24",
                   "Antes de compartirlo, revisá los datos: algunos textos se generan con IA."),
                 S("Compartilo con tu cliente", [

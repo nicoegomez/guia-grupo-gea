@@ -183,7 +183,7 @@
     cfg: X.NAVICO.gear
   };
   var CNAV = [['opps', 'Oportunidades'], ['tasks', 'Mis tareas'], ['conv', 'Conversaciones'], ['clients', 'Clientes'], ['itins', 'Itinerarios'], ['groups', 'Grupos'], ['camps', 'Campañas'], ['cfg', 'Configuración']];
-  var CGRP = { opps: ['opps', 'newopp', 'opp'], camps: ['camps', 'newcamp'], clients: ['clients', 'client'] };
+  var CGRP = { opps: ['opps', 'newopp', 'opp'], camps: ['camps', 'newcamp'], clients: ['clients', 'client'], itins: ['itins', 'itvou', 'itgen'] };
   var CST = ['Nuevo', 'Gestión IA', 'En proceso', 'Cotizado', 'Ganado'];
   var CLIENTS0 = [
     { id: 2004, n: 'Lucía Ferrer', p: '+54 9 11 5550-0188', e: 'lucia.ferrer@ejemplo.com', c: 1 },
@@ -209,7 +209,7 @@
       ],
       o: { q: '', pc: false, typ: -1, title: '', dest: '', pax: '', val: '', org: -1, adv: '' },
       note: { txt: '' }, notes: [], tasks: [], tk: { t: '', d: '', when: 0 }, asg: false,
-      dg: 0, cl2: 0, cltab: 0, iaoff: false, clients: CLIENTS0.slice(), cl: { n: '', a: '', p: '', e: '' },
+      iti: 1, vx: -1, itcol: 0, itdz: 0, dg: 0, cl2: 0, cltab: 0, iaoff: false, clients: CLIENTS0.slice(), cl: { n: '', a: '', p: '', e: '' },
       itins: [
         { n: 'Familia Acosta x2 Salta', c: 'Nora Acosta', a: '11/10/2026', b: '16/10/2026', p: 2, s: 'Finalizado' },
         { n: 'Tomás Rey x1 Mendoza', c: 'Tomás Rey', a: '03/09/2026', b: '08/09/2026', p: 1, s: 'Finalizado' }
@@ -384,10 +384,40 @@
       },
       itins: function (S) {
         var rows = S.itins.map(function (t, i) {
-          return '<tr class="' + (S.hl === i ? 'new' : '') + '"><td><b>' + esc(t.n) + '</b></td><td>' + esc(t.c) + '</td><td>' + t.a + '</td><td>' + t.b + '</td><td>' + t.p + '</td><td>' + t.s + '</td><td class="act"><i class="dim"></i><i class="g"></i><i class="y" data-b="pdf' + i + '"></i><i class="dim"></i></td></tr>';
+          return '<tr class="' + (S.hl === i ? 'new' : '') + '"><td><b>' + esc(t.n) + '</b></td><td>' + esc(t.c) + '</td><td>' + t.a + '</td><td>' + t.b + '</td><td>' + t.p + '</td><td>' + t.s + '</td><td class="act"><i class="dim"></i><i class="g" data-b="seeit' + i + '"></i><i class="pu" data-b="genit' + i + '"></i><i class="y" data-b="pdf' + i + '"></i><i class="dim"></i></td></tr>';
         }).join('');
         return wm(S, ctt('Itinerarios', '<span class="btn" data-b="newit">+ Nuevo Itinerario</span>') + '<div class="bar">' + fk('Nombre') + fk('Cliente') + fk('Estado - Todos') + '</div>' +
           '<div class="tbw"><table class="tb"><thead><tr><th>Nombre</th><th>Cliente</th><th>Inicio</th><th>Fin</th><th>Pasajeros</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>');
+      },
+      itvou: function (S) {
+        var t = S.itins[S.iti];
+        var vs = [['Voucher EXC SAL-1042.pdf', '114 KB · 1 servicio detectado', 'Excursión', 'Quebrada de Humahuaca en Regular - Desde Salta · 13/10/2026 · 14/10/2026'], ['Voucher hotel 20417.pdf', '193 KB · 1 servicio detectado', 'Hotel', 'Hotel Los Cardones · 11/10/2026 · 16/10/2026']];
+        var rows = vs.map(function (v, i) {
+          var open = S.vx === i;
+          return '<div class="vrow" data-b="vx' + i + '"><span class="chv">' + (open ? '⌄' : '›') + '</span><i class="vf"></i><div class="vn"><b>' + v[0] + '</b> <u>ver</u><small>' + v[1] + '</small></div><span class="pill o">Varios</span><span class="pill gr">● Completo</span><span class="vd">3</span></div>' +
+            (open ? '<div class="vrow sub"><span></span><span></span><div class="vn"><small>Servicio guardado</small><b>' + v[2] + ' · Completo</b><small>' + v[3] + '</small></div><span class="pill o">' + v[2] + '</span><span class="pill gr">Completo</span><span class="vd">3</span></div>' : '');
+        }).join('');
+        return wm(S, '<span class="xlk" data-b="backit">‹ Itinerarios</span>' + ctt('Carga masiva de vouchers', '<span class="btn dis">+ Crear servicio</span><span class="btn out dis">+ Subir voucher</span>') +
+          '<div class="vmeta"><span class="xchip">Itinerario #' + (30 + S.iti) + '</span> <b>' + esc(t.s) + '</b> · Cliente: ' + esc(t.c) + ' · ' + t.p + ' pasajeros</div>' +
+          '<div class="band">Los datos se completan con ayuda de IA. Cada voucher genera un servicio con uno o más detalles. Revisá el mapeo antes de guardar — nada se guarda hasta que confirmes con <b>Guardar</b>.</div>' +
+          '<div class="band warn">🔒 Este itinerario está publicado. Despublicalo desde Generar para poder editar servicios.</div>' +
+          '<b class="mt">Servicios a crear</b><small class="ht">Desde vouchers o cargados a mano · podés sumar todos los que necesites</small>' +
+          '<div class="vt"><div class="vh"><span></span><span></span><span>VOUCHER</span><span>TIPO DE SERVICIO</span><span>ESTADO DEL MAPEO</span><span>DETALLES</span></div>' + rows + '</div>');
+      },
+      itgen: function (S) {
+        var t = S.itins[S.iti], COL = ['#0f7f7a', '#1650c0', '#1d8a4a', '#c0392b', '#7b3fe4', '#e8731a', '#34414f'], DZ = ['Timeline', 'Timeline central', 'Mapa de ruta', 'Revista'];
+        var cc = COL[S.itcol];
+        var sw = COL.map(function (c, i) { return '<i class="sw' + (S.itcol === i ? ' on' : '') + '" data-b="col' + i + '" style="background:' + c + '"></i>'; }).join('');
+        var dz = DZ.map(function (d, i) { return '<span class="dzb' + (S.itdz === i ? ' on' : '') + '" data-b="dz' + i + '">' + d + '</span>'; }).join('');
+        var card = function (ic, ti, body) { return '<div class="icard" style="border-top-color:' + cc + '"><div class="ict"><b>' + ti + '</b><span class="okc">CONFIRMADO</span></div><small>' + body + '</small></div>'; };
+        return wm(S, '<span class="xlk" data-b="backit">‹ Itinerarios</span>' + ctt('Generar itinerario') +
+          '<div class="igen"><div class="ipanel"><small class="cap">RESUMEN DEL VIAJE</small><b>' + esc(t.n) + '</b><small>' + t.a + ' – ' + t.b + '</small><small>' + t.p + ' pasajeros</small>' +
+          '<small class="cap">COLOR DE MARCA</small><div class="sws">' + sw + '</div><small class="cap">DISEÑO</small>' + dz +
+          '<small class="ht">Algunos textos pueden haber sido generados o asistidos por inteligencia artificial. Verificá siempre los datos del voucher antes de compartir el itinerario.</small>' +
+          '<span class="ia">⇅ Ordenar servicios</span><span class="ia dis">▯ Ver PDF</span><span class="ia" data-b="publ">⇪ Publicar</span></div>' +
+          '<div class="iprev ' + (S.itdz === 3 ? 'mag' : '') + '"><div class="ihd" style="border-top-color:' + cc + '"><b style="color:' + cc + '">' + esc(t.n) + '</b><small>' + t.a + ' – ' + t.b + ' · ' + t.p + ' pasajeros</small></div>' +
+          '<div class="iday" style="color:' + cc + '">DOMINGO, 11 DE OCTUBRE DE 2026</div>' + card('', 'Hotel — Hotel Los Cardones', 'Habitación doble · Check-in 11/10 · Check-out 16/10') +
+          card('', 'Vuelo — Salta Aeropuerto Internacional', 'Aerolíneas Argentinas · AR 1234 · Salida 07:45 · Llegada 09:40') + card('', 'Excursión — Quebrada de Humahuaca en Regular', 'Desde Salta · 13/10/2026') + '</div></div>');
       },
       groups: function (S) {
         var rows = S.groups.length ? S.groups.map(function (g, i) { return '<tr class="' + (S.hl === i ? 'new' : '') + '"><td>' + (301 + i) + '</td><td><b>' + esc(g.n) + '</b></td><td>' + g.c + ' clientes</td><td class="act"><i class="g"></i><i class="b" data-b="delgr' + i + '"></i></td></tr>'; }).join('') : '<tr><td colspan="4" class="xempty">No se encontraron grupos con estos filtros.</td></tr>';
@@ -467,7 +497,12 @@
         { say: 'En <b>Itinerarios</b> armás el viaje de cada cliente y ves cómo avanza.', acts: [F(function (S) { S.hl = -1; }), M('[data-n=itins]'), C, F(function (S) { S.screen = 'itins'; })] },
         { say: 'Tocá <b>Nuevo Itinerario</b>: nombre, cliente, fechas y pasajeros.', acts: [M('[data-b=newit]'), C, F(function (S) { S.md = 'newit'; }), M('[data-t="it.name"]'), C, T('it.name', 'Cancún Ferrer x2'), M('[data-b=itc]'), C, F(function (S) { S.dd = 'itc'; }), M('[data-b=itcl0]'), C, F(function (S) { S.it.cli = 'Lucía Ferrer'; S.dd = ''; }), M('[data-t="it.from"]'), C, T('it.from', '12/01/2027'), M('[data-t="it.to"]'), C, T('it.to', '19/01/2027'), M('[data-t="it.pax"]'), C, T('it.pax', '2')] },
         { say: 'El <b>estado</b> arranca en Pendiente y se actualiza solo: no se puede cambiar a mano.', acts: [M('[data-b=itstate]'), W(1200), M('[data-b=createit]'), C, F(function (S) { S.itins.unshift({ n: S.it.name, c: S.it.cli, a: S.it.from, b: S.it.to, p: S.it.pax, s: 'Pendiente' }); S.md = ''; S.hl = 0; })] },
-        { say: 'En cada fila podés editar, ver, <b>descargar los vouchers en PDF</b> o eliminar (según el estado).', acts: [F(function (S) { S.hl = -1; }), M('[data-b=pdf1]')] }
+        { say: 'En cada fila tenés los íconos: <b>editar</b>, <b>ver</b>, <b>generar itinerario</b>, <b>descargar los vouchers en PDF</b> y eliminar (según el estado).', acts: [F(function (S) { S.hl = -1; }), M('[data-b=pdf1]')] },
+        { say: 'Con el <b>ojito</b> entrás a la <b>carga masiva de vouchers</b>: cada voucher genera un servicio y la IA completa los datos. Revisá el mapeo antes de guardar.', acts: [M('[data-b=seeit1]'), C, F(function (S) { S.iti = 1; S.vx = -1; S.screen = 'itvou'; }), W(1200), M('[data-b=vx0]'), C, F(function (S) { S.vx = 0; })] },
+        { say: 'Un itinerario <b>publicado</b> queda bloqueado: para editar servicios hay que despublicarlo desde Generar.', acts: [M('.band.warn'), W(1400)] },
+        { say: 'Volvé y tocá el ícono de documento: <b>Generar itinerario</b>.', acts: [M('[data-b=backit]'), C, F(function (S) { S.screen = 'itins'; }), M('[data-b=genit1]'), C, F(function (S) { S.screen = 'itgen'; })] },
+        { say: 'Elegí el <b>color de marca</b> y el <b>diseño</b>: Timeline, Timeline central, Mapa de ruta o Revista. Se ve al instante a la derecha.', acts: [M('[data-b=col3]'), C, F(function (S) { S.itcol = 3; }), M('[data-b=dz3]'), C, F(function (S) { S.itdz = 3; })] },
+        { say: 'Con <b>Ordenar servicios</b> acomodás el orden y con <b>Publicar</b> dejás el itinerario listo para el cliente. Revisá los datos antes: algunos textos los asiste la IA.', acts: [M('[data-b=publ]'), W(1400)] }
       ] },
       { id: 'grupos', title: 'Grupos', steps: [
         { say: 'Los <b>Grupos</b> sirven para segmentar clientes, por ejemplo para una campaña.', acts: [M('[data-n=groups]'), C, F(function (S) { S.screen = 'groups'; })] },
