@@ -269,8 +269,30 @@ def home_page():
         href = "#intranet" if gid == "intranet" else "%s/#%s-%s" % (SLUG[gid], gid, tid)
         return '<a class="chip" href="%s">%s</a>' % (href, e(lbl))
     chips = "".join(chip(*s) for s in SHORTCUTS)
-    body = HOME_BODY.format(rot=rot, chips=chips, cards=cards, intranet=intranet_html(), mkt=CONTACT_MKT, crm=CONTACT_CRM)
+    body = HOME_BODY.format(rot=rot, chips=chips, cards=cards, intranet=intranet_html(), mkt=CONTACT_MKT, crm=CONTACT_CRM, execs=execs_html())
     write("", page_shell("", "Guía rápida para agencias", "Aprendé en un minuto a usar las herramientas de Grupo GEA: banners, tu web, contenidos y el CRM GEA Connect. Paso a paso, sin leer manuales.", body, "home", []))
+
+
+def execs_html():
+    if not EXECUTIVES:
+        return ""
+    def ini(n):
+        return "".join(w[0] for w in n.split()[:2]).upper()
+    cards = ""
+    for x in EXECUTIVES:
+        ph = x["tel"]
+        pic = ('<img src="assets/img/%s" alt="" width="160" height="160" loading="lazy">' % x["foto"]) if x.get("foto") else '<span class="ex-ini" aria-hidden="true">%s</span>' % ini(x["n"])
+        nm = e(x["n"])
+        cards += ('<article class="ex-card"><div class="ex-pic">%s</div><h3>%s</h3>'
+                  '<a class="ex-btn ex-wa" href="https://wa.me/%s" target="_blank" rel="noopener">%s<span>Escribir por WhatsApp<small>+%s</small></span></a>'
+                  '<a class="ex-btn ex-ml" href="mailto:%s">%s<span>Enviar un mail<small>%s</small></span></a></article>') % (
+                  pic, nm, ph, WA_SVG, ph, x["mail"], MAIL_SVG, x["mail"])
+    return ('<section class="execs reveal" id="ejecutivos"><h2 class="sec-title">Tu ejecutivo de cuenta</h2>'
+            '<p class="sec-sub">Escribile directo por WhatsApp o por mail.</p><div class="ex-grid">%s</div></section>' % cards)
+
+
+WA_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1121 11.5z"/><path d="M9 9c.5 2.5 2.5 4.5 5.5 5.5l1.5-1.5-2-1-1 .8c-1-.5-1.8-1.3-2.3-2.3l.8-1-1-2z"/></svg>'
+MAIL_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>'
 
 
 HOME_BODY = """<section class="hero" id="inicio">
@@ -296,6 +318,7 @@ HOME_BODY = """<section class="hero" id="inicio">
 <div class="cards">{cards}</div>
 </section>
 {intranet}
+{execs}
 <section class="help reveal" id="ayuda">
 <h2>¿Seguís con dudas?</h2>
 <p>Escribinos y te damos una mano.</p>

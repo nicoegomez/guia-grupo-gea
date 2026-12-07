@@ -347,3 +347,9 @@ SHORTCUTS = [
 
 ROTATING = ["armar un banner", "cambiar tu logo", "cargar tus redes", "crear una oportunidad",
             "armar un itinerario", "diseñar tu footer", "ver tu seguro"]
+
+
+# Fichas de ejecutivos (solo datos confirmados por Nico). foto: archivo en assets/img o "" (muestra iniciales).
+EXECUTIVES = [
+    dict(n="Nicolás Gómez", mail="nicolasgomez@grupogea.la", tel="5491157222115", foto="exec-nicolas-gomez.webp"),
+]
