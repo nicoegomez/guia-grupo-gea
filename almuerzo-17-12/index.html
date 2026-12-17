@@ -4,7 +4,7 @@
 *{box-sizing:border-box;margin:0}body{font:16px/1.55 Lato,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 h1,h2,h3,strong,th{font-family:Montserrat,system-ui,sans-serif}
 .hero{color:#fff;padding:2rem 1.2rem 3.4rem;background:radial-gradient(900px 500px at 90% -10%,#2e86e8,transparent 60%),linear-gradient(160deg,#1650c0,#0e3a94 55%,#0a1b45)}
-.in{max-width:48rem;margin:0 auto}.brand{display:flex;align-items:center;gap:.7rem;font:700 .95rem Montserrat;margin-bottom:1.8rem}.brand img{width:2.6rem;height:2.6rem;border-radius:50%}
+.in{max-width:48rem;margin:0 auto}.brand{display:flex;align-items:center;gap:.7rem;font:700 .95rem Montserrat;margin-bottom:1.8rem}.brand img{width:min(240px,64vw);height:auto;border-radius:0}
 .eye{font:700 .75rem Montserrat;letter-spacing:.14em;text-transform:uppercase;color:#bcd2ff}h1{font-weight:800;font-size:clamp(2.1rem,9vw,3.5rem);line-height:1;letter-spacing:-.03em;margin:.5rem 0 1rem}h1 span{color:var(--orange)}
 .meta{display:flex;flex-wrap:wrap;gap:.5rem}.meta b{padding:.45rem .95rem;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:.92rem}
 main{max-width:48rem;margin:-1.7rem auto 0;padding:0 1rem 3rem}
@@ -32,7 +32,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 1rem 2rem
 </style></head><body class="locked">
 <div id="gate"><form id="gf"><img src="gea-logo.png" alt="" width="48" height="48"><strong>Almuerzo de agencias 17/12</strong><input id="gk" type="password" placeholder="Clave de acceso" autocomplete="off" aria-label="Clave"><button>Entrar</button><p id="ge"></p></form></div>
 <div id="app">
-<header class="hero"><div class="in"><div class="brand"><img src="gea-logo.png" alt=""><span>Grupo GEA</span></div><p class="eye">Almuerzo de agencias · Zona Sur + CABA</p><h1>Agencias <span>confirmadas</span></h1><div class="meta"><b>Jueves 17/12</b><b>12:30 h</b><b>Oficina GEA</b><b>13 agencias</b></div></div></header>
+<header class="hero"><div class="in"><div class="brand"><img src="logo-extendido-blanco.webp" alt="Grupo GEA" width="240" height="65"></div><p class="eye">Almuerzo de agencias · Zona Sur + CABA</p><h1>Agencias <span>confirmadas</span></h1><div class="meta"><b>Jueves 17/12</b><b>12:30 h</b><b>Oficina GEA</b><b>13 agencias</b></div></div></header>
 <main><label class="bar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1650c0" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar agencia o asistente" aria-label="Buscar"></label>
 <div class="chips"><button class="chip on" data-f="">Todas (13)</button><button class="chip" data-f="new">Nuevas (2)</button><button class="chip" data-f="ca">Consejo Asesor (2)</button><button class="chip" data-f="tp">Top Piamonte (3)</button></div>
 <p class="count" id="cnt"></p><ul id="l"><li class="ag" data-n="turismo itoiz juan pablo"><details><summary><span class="num">01</span><div class="ti"><strong>Turismo Itoiz</strong><small>Lanús · Zona Sur PBA · asiste Juan Pablo</small></div><div class="bd"></div></summary>
